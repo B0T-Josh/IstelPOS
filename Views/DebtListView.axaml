@@ -1,0 +1,127 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:IstelPOS.ViewModels"
+             xmlns:m="using:IstelPOS.Models"
+             x:Class="IstelPOS.Views.DebtListView"
+             x:DataType="vm:DebtListViewModel">
+
+    <Grid RowDefinitions="Auto,*" RowSpacing="16" Margin="20">
+
+        <!-- Top Bar: Search + Total Outstanding -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="16">
+            <TextBox Grid.Column="0"
+                     Text="{Binding SearchText}"
+                     PlaceholderText="Search customer name or borrowed item..."
+                     CornerRadius="8"
+                     Padding="12,8"
+                     VerticalContentAlignment="Center" />
+
+            <Border Grid.Column="1"
+                    Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderBrushSubtle}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="16,6">
+                <StackPanel>
+                    <TextBlock Text="Total Outstanding" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBlock Text="{Binding TotalOutstanding, StringFormat='₱{0:N2}'}" FontSize="16" FontWeight="Bold" Foreground="#D97706" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Dropdown Rows -->
+        <ScrollViewer Grid.Row="1">
+            <ItemsControl ItemsSource="{Binding FilteredDebts}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="m:DebtRecord">
+                        <Expander HorizontalAlignment="Stretch"
+                                  Margin="0,0,0,10"
+                                  CornerRadius="10"
+                                  Background="{DynamicResource SurfaceBrush}"
+                                  BorderBrush="{DynamicResource BorderBrushSubtle}"
+                                  BorderThickness="1">
+                            <!-- Collapsed Header: Name | Last Purchase Date | Total Debt -->
+                            <Expander.Header>
+                                <Grid ColumnDefinitions="*,200,140" Margin="4,6">
+                                    <TextBlock Grid.Column="0"
+                                               Text="{Binding CustomerName}"
+                                               FontSize="15"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding LastPurchaseDisplay}"
+                                               FontSize="13"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="2"
+                                               Text="{Binding TotalDebt, StringFormat='₱{0:N2}'}"
+                                               FontSize="15"
+                                               FontWeight="Bold"
+                                               Foreground="#D97706"
+                                               TextAlignment="Right"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                            </Expander.Header>
+
+                            <!-- Expanded Content: Name [Date] [Qty] [Raw Price] [Price] [Margin] [Total] -->
+                            <StackPanel Spacing="12" Margin="8,6">
+                                <Border Background="{DynamicResource SurfaceMutedBrush}"
+                                        CornerRadius="8"
+                                        Padding="12">
+                                    <StackPanel Spacing="8">
+                                        <!-- Column Headers -->
+                                        <Grid ColumnDefinitions="*,155,55,95,95,95,100">
+                                            <TextBlock Grid.Column="0" Text="Name" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                            <TextBlock Grid.Column="1" Text="Date" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                            <TextBlock Grid.Column="2" Text="Qty" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" TextAlignment="Center" />
+                                            <TextBlock Grid.Column="3" Text="Raw Price" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" TextAlignment="Right" />
+                                            <TextBlock Grid.Column="4" Text="Price" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" TextAlignment="Right" />
+                                            <TextBlock Grid.Column="5" Text="Margin" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" TextAlignment="Right" />
+                                            <TextBlock Grid.Column="6" Text="Total" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" TextAlignment="Right" />
+                                        </Grid>
+
+                                        <Separator Background="{DynamicResource BorderBrushSubtle}" Height="1" />
+
+                                        <ItemsControl ItemsSource="{Binding Items}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="m:DebtItemEntry">
+                                                    <Grid ColumnDefinitions="*,155,55,95,95,95,100" Margin="0,4">
+                                                        <TextBlock Grid.Column="0" Text="{Binding ItemName}" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                                        <TextBlock Grid.Column="1" Text="{Binding BoughtAtDisplay}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                                                        <TextBlock Grid.Column="2" Text="{Binding Quantity}" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" TextAlignment="Center" VerticalAlignment="Center" />
+                                                        <TextBlock Grid.Column="3" Text="{Binding RawPrice, StringFormat='₱{0:N2}'}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextAlignment="Right" VerticalAlignment="Center" />
+                                                        <TextBlock Grid.Column="4" Text="{Binding Price, StringFormat='₱{0:N2}'}" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" TextAlignment="Right" VerticalAlignment="Center" />
+                                                        <TextBlock Grid.Column="5" Text="{Binding Margin, StringFormat='₱{0:N2}'}" FontSize="13" FontWeight="SemiBold" Foreground="#16A34A" TextAlignment="Right" VerticalAlignment="Center" />
+                                                        <TextBlock Grid.Column="6" Text="{Binding Total, StringFormat='₱{0:N2}'}" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource AccentTextBrush}" TextAlignment="Right" VerticalAlignment="Center" />
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+
+                                <DockPanel>
+                                    <TextBlock Text="{Binding TotalDebt, StringFormat='Balance Due: ₱{0:N2}'}"
+                                               FontSize="14"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               VerticalAlignment="Center" />
+                                    <Button Content="Mark as Paid"
+                                            Command="{Binding $parent[UserControl].((vm:DebtListViewModel)DataContext).MarkAsPaidCommand}"
+                                            CommandParameter="{Binding}"
+                                            Background="#16A34A"
+                                            Foreground="White"
+                                            FontWeight="SemiBold"
+                                            Padding="16,8"
+                                            CornerRadius="8"
+                                            HorizontalAlignment="Right" />
+                                </DockPanel>
+                            </StackPanel>
+                        </Expander>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

@@ -1,0 +1,269 @@
+using System;
+using System.Collections.ObjectModel;
+using System.Linq;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using IstelPOS.Data;
+using IstelPOS.Models;
+
+namespace IstelPOS.ViewModels;
+
+public partial class CheckoutViewModel : ViewModelBase
+{
+    private readonly DatabaseService _db;
+
+    public ObservableCollection<InventoryItem> AvailableItems { get; } = new();
+    public ObservableCollection<CartItem> CartItems { get; } = new();
+
+    [ObservableProperty]
+    private bool _isReceiptOpen;
+
+    [ObservableProperty]
+    private SaleRecord? _latestReceipt;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Change))]
+    private string _amountGivenText = string.Empty;
+
+    [ObservableProperty]
+    private string _statusMessage = string.Empty;
+
+    public decimal TotalPrice => CartItems.Sum(c => c.LineTotal);
+
+    public decimal AmountGiven =>
+        decimal.TryParse(AmountGivenText, out var parsed) ? parsed : 0m;
+
+    public decimal Change => AmountGiven - TotalPrice;
+
+    public CheckoutViewModel()
+    {
+        _db = new DatabaseService();
+        LoadItems();
+    }
+    [ObservableProperty]
+    private bool _isDebtDialogOpen;
+
+    [ObservableProperty]
+    private string _debtCustomerName = string.Empty;
+
+    [RelayCommand]
+    private void OpenDebtDialog()
+    {
+        if (CartItems.Count == 0)
+        {
+            StatusMessage = "Cart is empty.";
+            return;
+        }
+
+        DebtCustomerName = string.Empty;
+        StatusMessage = string.Empty;
+        IsDebtDialogOpen = true;
+    }
+
+    [RelayCommand]
+    private void CancelDebtDialog()
+    {
+        IsDebtDialogOpen = false;
+        DebtCustomerName = string.Empty;
+    }
+
+    [RelayCommand]
+    private void ConfirmAddDebt()
+    {
+        if (string.IsNullOrWhiteSpace(DebtCustomerName))
+        {
+            StatusMessage = "Please enter the customer's name.";
+            return;
+        }
+
+        var now = DateTime.Now;
+        var borrowedItems = CartItems.Select(c => new DebtItemEntry
+        {
+            ItemId = c.ItemId,
+            ItemName = c.ItemName,
+            BoughtAt = now,
+            Quantity = c.Quantity,
+            RawPrice = c.RawPrice,
+            Price = c.UnitPrice,
+            UnitMargin = c.UnitMargin
+        }).ToList();
+
+        _db.AddOrAppendDebt(DebtCustomerName, borrowedItems);
+
+        IsDebtDialogOpen = false;
+        DebtCustomerName = string.Empty;
+        ClearCart();
+        LoadItems();
+        StatusMessage = "Items added to debt list.";
+    }
+
+    public void LoadItems()
+    {
+        AvailableItems.Clear();
+        foreach (var item in _db.GetAllInventoryItems())
+            AvailableItems.Add(item);
+    }
+
+    [RelayCommand]
+    private void CloseReceipt()
+    {
+        IsReceiptOpen = false;
+    }
+
+    [RelayCommand]
+    private void AddToCart(InventoryItem? item)
+    {
+        if (item is null || item.IsExpired)
+        {
+            StatusMessage = item?.IsExpired == true ? "Item is expired." : "Item is out of stock.";
+            return;
+        }
+
+        if (item is null || item.Quantity <= 0)
+        {
+            StatusMessage = "Item is out of stock.";
+            return;
+        }
+
+        var existing = CartItems.FirstOrDefault(c => c.ItemId == item.Id);
+        if (existing is not null)
+        {
+            if (existing.Quantity >= item.Quantity)
+            {
+                StatusMessage = $"Only {item.Quantity} in stock for {item.ItemName}.";
+                return;
+            }
+            existing.Quantity++;
+        }
+        else
+        {
+            CartItems.Add(new CartItem
+            {
+                ItemId = item.Id,
+                ItemName = item.ItemName,
+                RawPrice = item.RawPrice,
+                UnitPrice = item.Price,
+                UnitMargin = item.Margin,
+                AvailableStock = item.Quantity,
+                Quantity = 1
+            });
+        }
+
+        StatusMessage = string.Empty;
+        NotifyTotals();
+    }
+
+    [RelayCommand]
+    private void IncreaseCartItem(CartItem? cartItem)
+    {
+        if (cartItem is null || cartItem.Quantity >= cartItem.AvailableStock)
+            return;
+
+        cartItem.Quantity++;
+        NotifyTotals();
+    }
+
+    [RelayCommand]
+    private void DecreaseCartItem(CartItem? cartItem)
+    {
+        if (cartItem is null)
+            return;
+
+        if (cartItem.Quantity > 1)
+            cartItem.Quantity--;
+        else
+            CartItems.Remove(cartItem);
+
+        NotifyTotals();
+    }
+
+    [RelayCommand]
+    private void ClearCart()
+    {
+        CartItems.Clear();
+        AmountGivenText = string.Empty;
+        StatusMessage = string.Empty;
+        NotifyTotals();
+    }
+
+    [RelayCommand]
+    private void NumpadPress(string key)
+    {
+        if (key == "C")
+        {
+            AmountGivenText = string.Empty;
+        }
+        else if (key == "⌫")
+        {
+            if (AmountGivenText.Length > 0)
+                AmountGivenText = AmountGivenText[..^1];
+        }
+        else if (key == ".")
+        {
+            if (!AmountGivenText.Contains('.'))
+                AmountGivenText = string.IsNullOrEmpty(AmountGivenText) ? "0." : AmountGivenText + ".";
+        }
+        else
+        {
+            AmountGivenText += key;
+        }
+    }
+
+    [RelayCommand]
+    private void CompleteSale()
+    {
+        if (CartItems.Count == 0)
+        {
+            StatusMessage = "Cart is empty.";
+            return;
+        }
+
+        if (AmountGiven < TotalPrice)
+        {
+            StatusMessage = "Insufficient amount given.";
+            return;
+        }
+
+        var shortGuid = Guid.NewGuid().ToString("N")[..6].ToUpperInvariant();
+        var txnId = $"TXN-{DateTime.Now:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..6].ToUpperInvariant()}";
+        var now = DateTime.Now;
+
+        var receipt = new SaleRecord
+        {
+            TransactionId = txnId,
+            CreatedAt = now,
+            TotalPrice = TotalPrice,
+            AmountGiven = AmountGiven,
+            Change = Change,
+            Items = CartItems.Select(c => new SaleItemRecord
+            {
+                TransactionId = txnId,
+                CreatedAt = now,
+                ItemId = c.ItemId,
+                ItemName = c.ItemName,
+                Quantity = c.Quantity,
+                UnitPrice = c.UnitPrice,
+                UnitMargin = c.UnitMargin
+            }).ToList()
+        };
+
+        _db.RecordSale(receipt);
+
+        LatestReceipt = receipt;
+        IsReceiptOpen = true;
+
+        ClearCart();
+        LoadItems();
+    }
+    partial void OnAmountGivenTextChanged(string value)
+    {
+        OnPropertyChanged(nameof(AmountGiven));
+        OnPropertyChanged(nameof(Change));
+    }
+
+    private void NotifyTotals()
+    {
+        OnPropertyChanged(nameof(TotalPrice));
+        OnPropertyChanged(nameof(Change));
+    }
+}

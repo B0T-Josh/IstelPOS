@@ -1,0 +1,167 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:IstelPOS.ViewModels"
+             x:Class="IstelPOS.Views.StatisticsView"
+             x:DataType="vm:StatisticsViewModel">
+
+    <ScrollViewer>
+        <StackPanel Spacing="20" Margin="20">
+
+            <!-- Header & Period Filter -->
+            <DockPanel>
+                <StackPanel>
+                    <TextBlock Text="Store Analytics"
+                               FontSize="22"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <TextBlock Text="Sales performance, profit split, and inventory capital"
+                               FontSize="13"
+                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <ComboBox ItemsSource="{Binding PeriodOptions}"
+                              SelectedItem="{Binding SelectedPeriod}"
+                              Width="150"
+                              CornerRadius="8" />
+                    <Button Content="Refresh"
+                            Command="{Binding LoadFromDatabaseCommand}"
+                            Padding="14,8"
+                            CornerRadius="8" />
+                </StackPanel>
+            </DockPanel>
+
+            <!-- Row 1: Core Sales KPIs -->
+            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="14">
+                <Border Grid.Column="0" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="18">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Total Sales" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Text="{Binding Stats.TotalSales, StringFormat='₱{0:N2}'}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Text="{Binding Stats.TotalTransactions, StringFormat='{}{0} transaction(s)'}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="18">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Total Profit (Tubo)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Text="{Binding Stats.TotalProfit, StringFormat='₱{0:N2}'}" FontSize="22" FontWeight="Bold" Foreground="#16A34A" />
+                        <TextBlock Text="{Binding Stats.TotalUnitsSold, StringFormat='{}{0:N0} item(s) sold'}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="18">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Profit Margin" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Text="{Binding Stats.MarginPercent, StringFormat='{}{0:N2}%'}" FontSize="22" FontWeight="Bold" Foreground="#2563EB" />
+                        <TextBlock Text="Profit ÷ Total Sales" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="3" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="18">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Capital to Return" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Text="{Binding Stats.CapitalToReturn, StringFormat='₱{0:N2}'}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Text="Restock cost (do not spend)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Row 2: 25% / 75% Profit Split -->
+            <Border Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderBrushSubtle}"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="20">
+                <StackPanel Spacing="14">
+                    <TextBlock Text="Profit Split Rule (25% Reinvest / 75% Spendable)"
+                               FontSize="15"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextPrimaryBrush}" />
+
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="14">
+                        <Border Grid.Column="0" Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="8" Padding="14">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Additional Capital (25%)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock Text="{Binding Stats.AdditionalCapital, StringFormat='₱{0:N2}'}" FontSize="18" FontWeight="Bold" Foreground="#2563EB" />
+                                <TextBlock Text="Add to store capital" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="1" Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="8" Padding="14">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Allowable to Spend (75%)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock Text="{Binding Stats.AllowableToSpend, StringFormat='₱{0:N2}'}" FontSize="18" FontWeight="Bold" Foreground="#16A34A" />
+                                <TextBlock Text="Safe personal/household ceiling" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="2" Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="8" Padding="14">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Total Back to Capital" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock Text="{Binding Stats.CapitalBackTotal, StringFormat='₱{0:N2}'}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                <TextBlock Text="Returned Capital + 25% Profit" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Row 3: Inventory Capital, Collectible Debt & Valuation -->
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="14">
+                <Border Grid.Column="0" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="18">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Total Inventory Capital" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Text="{Binding Stats.TotalInventoryCapital, StringFormat='₱{0:N2}'}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Text="Raw value of items in stock" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="18">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Collectible Debt (Utang)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Text="{Binding Stats.CollectibleDebt, StringFormat='₱{0:N2}'}" FontSize="20" FontWeight="Bold" Foreground="#D97706" />
+                        <TextBlock Text="Unpaid customer balances" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="10" Padding="18">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Store Valuation" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Text="{Binding Stats.StoreValuation, StringFormat='₱{0:N2}'}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Text="Inventory Capital + Returned Capital" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Row 4: Inventory Health -->
+            <Border Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderBrushSubtle}"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="20">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Inventory Health" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="14">
+                        <StackPanel Grid.Column="0" Spacing="2">
+                            <TextBlock Text="In Stock" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <TextBlock Text="{Binding Stats.InStockCount}" FontSize="20" FontWeight="Bold" Foreground="#16A34A" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="2">
+                            <TextBlock Text="Out of Stock" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <TextBlock Text="{Binding Stats.OutOfStockCount}" FontSize="20" FontWeight="Bold" Foreground="#64748B" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Spacing="2">
+                            <TextBlock Text="Expiring (≤30 days)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <TextBlock Text="{Binding Stats.ExpiringSoonCount}" FontSize="20" FontWeight="Bold" Foreground="#D97706" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="3" Spacing="2">
+                            <TextBlock Text="Expired" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <TextBlock Text="{Binding Stats.ExpiredCount}" FontSize="20" FontWeight="Bold" Foreground="#DC2626" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

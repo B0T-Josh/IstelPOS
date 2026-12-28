@@ -1,0 +1,64 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:IstelPOS.ViewModels"
+             xmlns:m="using:IstelPOS.Models"
+             x:Class="IstelPOS.Views.ShiftLogView"
+             x:DataType="vm:ShiftLogViewModel">
+
+    <Grid RowDefinitions="Auto,*" RowSpacing="16">
+
+        <!-- Top Bar: Search + Refresh -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+            <TextBox Grid.Column="0"
+                     Text="{Binding SearchText}"
+                     PlaceholderText="Search by date (e.g. 2026-12-28) or status (Open/Closed)..."
+                     Height="40"
+                     CornerRadius="6"
+                     VerticalContentAlignment="Center" />
+
+            <Border Grid.Column="1"
+                    Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderBrushSubtle}"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Padding="14,6">
+                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <TextBlock Text="Total Shifts:" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBlock Text="{Binding TotalShifts}" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                </StackPanel>
+            </Border>
+
+            <Button Grid.Column="2"
+                    Content="Refresh"
+                    Command="{Binding LoadFromDatabaseCommand}"
+                    Padding="14,10"
+                    CornerRadius="6" />
+        </Grid>
+
+        <!-- Shift Log Table -->
+        <Border Grid.Row="1"
+                Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource BorderBrushSubtle}"
+                BorderThickness="1"
+                CornerRadius="10"
+                ClipToBounds="True">
+            <DataGrid ItemsSource="{Binding FilteredShifts}"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      GridLinesVisibility="Horizontal"
+                      BorderThickness="0">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Date" Binding="{Binding DateDisplay}" Width="120" />
+                    <DataGridTextColumn Header="Open / Close Time" Binding="{Binding OpenCloseTimeDisplay}" Width="190" />
+                    <DataGridTextColumn Header="Cash on Hand (Open)" Binding="{Binding OpeningCash, StringFormat='₱{0:N2}'}" Width="160" />
+                    <DataGridTextColumn Header="Cash Sales" Binding="{Binding CashSales, StringFormat='₱{0:N2}'}" Width="130" />
+                    <DataGridTextColumn Header="Expected Cash" Binding="{Binding ExpectedCash, StringFormat='₱{0:N2}'}" Width="130" />
+                    <DataGridTextColumn Header="Cash on Hand (Close)" Binding="{Binding ActualCashDisplay}" Width="165" />
+                    <DataGridTextColumn Header="Over / Short" Binding="{Binding DifferenceDisplay}" Width="120" />
+                    <DataGridTextColumn Header="Status" Binding="{Binding StatusDisplay}" Width="100" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+    </Grid>
+</UserControl>

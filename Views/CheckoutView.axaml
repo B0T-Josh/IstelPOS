@@ -1,0 +1,388 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:IstelPOS.ViewModels"
+             xmlns:m="using:IstelPOS.Models"
+             x:Class="IstelPOS.Views.CheckoutView"
+             x:DataType="vm:CheckoutViewModel">
+
+    <Grid>
+        <!-- Main Checkout Layout -->
+        <Grid ColumnDefinitions="*,420" ColumnSpacing="16" Margin="20">
+
+            <!-- Left Side: Product Cards Grid -->
+            <ScrollViewer Grid.Column="0">
+                <ItemsControl ItemsSource="{Binding AvailableItems}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="m:InventoryItem">
+                            <Button Command="{Binding $parent[UserControl].((vm:CheckoutViewModel)DataContext).AddToCartCommand}"
+                                    CommandParameter="{Binding}"
+                                    Width="165"
+                                    Height="120"
+                                    Margin="0,0,12,12"
+                                    Padding="12"
+                                    CornerRadius="10"
+                                    Background="{Binding StockBackground}"
+                                    BorderBrush="{DynamicResource BorderBrushSubtle}"
+                                    BorderThickness="1"
+                                    HorizontalContentAlignment="Stretch"
+                                    VerticalContentAlignment="Stretch">
+                                <Grid RowDefinitions="Auto,*,Auto">
+                                    <TextBlock Grid.Row="0"
+                                               Text="{Binding ItemName}"
+                                               FontSize="14"
+                                               FontWeight="Bold"
+                                               Foreground="White"
+                                               TextWrapping="Wrap"
+                                               MaxLines="2" />
+                                    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="4" Margin="0,4,0,0">
+                                        <TextBlock Text="{Binding Size}"
+                                                   FontSize="12"
+                                                   Foreground="#E2E8F0" />
+                                        <TextBlock Text="{Binding Units}"
+                                                   FontSize="12"
+                                                   Foreground="#E2E8F0" />
+                                    </StackPanel>
+                                    <DockPanel Grid.Row="2">
+                                        <TextBlock Text="{Binding Price, StringFormat='₱{0:N2}'}"
+                                                   FontSize="15"
+                                                   FontWeight="Bold"
+                                                   Foreground="White" />
+                                        <TextBlock Text="{Binding Quantity, StringFormat='Qty: {0}'}"
+                                                   FontSize="12"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="#F8FAFC"
+                                                   HorizontalAlignment="Right"
+                                                   VerticalAlignment="Center" />
+                                    </DockPanel>
+                                </Grid>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <!-- Right Side: Cart + Totals + Numpad + Complete Sale -->
+            <Border Grid.Column="1"
+                    Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderBrushSubtle}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="16">
+                <Grid RowDefinitions="Auto,*,Auto,Auto,Auto" RowSpacing="12">
+
+                    <!-- Cart Header -->
+                    <DockPanel Grid.Row="0">
+                        <TextBlock Text="Current Cart"
+                                   FontSize="18"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   VerticalAlignment="Center" />
+                        <Button Content="Clear"
+                                Command="{Binding ClearCartCommand}"
+                                HorizontalAlignment="Right"
+                                CornerRadius="6"
+                                Padding="10,4"
+                                FontSize="12" />
+                    </DockPanel>
+
+                    <!-- Cart Items -->
+                    <Border Grid.Row="1"
+                            Background="{DynamicResource SurfaceMutedBrush}"
+                            CornerRadius="8"
+                            Padding="8">
+                        <ScrollViewer>
+                            <ItemsControl ItemsSource="{Binding CartItems}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="m:CartItem">
+                                        <Border Margin="0,0,0,6"
+                                                Padding="8"
+                                                CornerRadius="6"
+                                                Background="{DynamicResource SurfaceBrush}">
+                                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding ItemName}"
+                                                               FontSize="13"
+                                                               FontWeight="SemiBold"
+                                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                                               TextWrapping="Wrap" />
+                                                    <TextBlock Text="{Binding UnitPrice, StringFormat='₱{0:N2} each'}"
+                                                               FontSize="11"
+                                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                </StackPanel>
+
+                                                <StackPanel Grid.Column="1"
+                                                            Orientation="Horizontal"
+                                                            Spacing="4"
+                                                            VerticalAlignment="Center">
+                                                    <Button Content="-"
+                                                            Command="{Binding $parent[UserControl].((vm:CheckoutViewModel)DataContext).DecreaseCartItemCommand}"
+                                                            CommandParameter="{Binding}"
+                                                            Width="28" Height="28"
+                                                            Padding="0"
+                                                            HorizontalContentAlignment="Center"
+                                                            VerticalContentAlignment="Center"
+                                                            CornerRadius="6" />
+                                                    <TextBlock Text="{Binding Quantity}"
+                                                               Width="24"
+                                                               TextAlignment="Center"
+                                                               VerticalAlignment="Center"
+                                                               FontSize="13"
+                                                               FontWeight="Bold" />
+                                                    <Button Content="+"
+                                                            Command="{Binding $parent[UserControl].((vm:CheckoutViewModel)DataContext).IncreaseCartItemCommand}"
+                                                            CommandParameter="{Binding}"
+                                                            Width="28" Height="28"
+                                                            Padding="0"
+                                                            HorizontalContentAlignment="Center"
+                                                            VerticalContentAlignment="Center"
+                                                            CornerRadius="6" />
+                                                </StackPanel>
+
+                                                <TextBlock Grid.Column="2"
+                                                           Text="{Binding LineTotal, StringFormat='₱{0:N2}'}"
+                                                           FontSize="13"
+                                                           FontWeight="Bold"
+                                                           Foreground="{DynamicResource AccentTextBrush}"
+                                                           VerticalAlignment="Center"
+                                                           MinWidth="64"
+                                                           TextAlignment="Right" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Border>
+
+                    <!-- Totals & Payment Display -->
+                    <StackPanel Grid.Row="2" Spacing="6">
+                        <DockPanel>
+                            <TextBlock Text="Total:" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                            <TextBlock Text="{Binding TotalPrice, StringFormat='₱{0:N2}'}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource AccentTextBrush}" HorizontalAlignment="Right" />
+                        </DockPanel>
+                        <DockPanel>
+                            <TextBlock Text="Amount Given:" FontSize="14" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                            <TextBox Text="{Binding AmountGivenText}"
+                                     PlaceholderText="0.00"
+                                     Width="140"
+                                     HorizontalAlignment="Right"
+                                     TextAlignment="Right"
+                                     FontSize="15"
+                                     FontWeight="SemiBold"
+                                     CornerRadius="6" />
+                        </DockPanel>
+                        <DockPanel>
+                            <TextBlock Text="Change:" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                            <TextBlock Text="{Binding Change, StringFormat='₱{0:N2}'}" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource AccentTextBrush}" HorizontalAlignment="Right" />
+                        </DockPanel>
+                    </StackPanel>
+
+                    <!-- On-Screen Numpad -->
+                    <UniformGrid Grid.Row="3" Columns="3" Rows="4">
+                        <Button Content="7" Command="{Binding NumpadPressCommand}" CommandParameter="7" Margin="2" Height="42" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" CornerRadius="6" />
+                        <Button Content="8" Command="{Binding NumpadPressCommand}" CommandParameter="8" Margin="2" Height="42" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" CornerRadius="6" />
+                        <Button Content="9" Command="{Binding NumpadPressCommand}" CommandParameter="9" Margin="2" Height="42" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" CornerRadius="6" />
+                        <Button Content="4" Command="{Binding NumpadPressCommand}" CommandParameter="4" Margin="2" Height="42" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" CornerRadius="6" />
+                        <Button Content="5" Command="{Binding NumpadPressCommand}" CommandParameter="5" Margin="2" Height="42" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" CornerRadius="6" />
+                        <Button Content="6" Command="{Binding NumpadPressCommand}" CommandParameter="6" Margin="2" Height="42" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" CornerRadius="6" />
+                        <Button Content="1" Command="{Binding NumpadPressCommand}" CommandParameter="1" Margin="2" Height="42" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" CornerRadius="6" />
+                        <Button Content="2" Command="{Binding NumpadPressCommand}" CommandParameter="2" Margin="2" Height="42" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" CornerRadius="6" />
+                        <Button Content="3" Command="{Binding NumpadPressCommand}" CommandParameter="3" Margin="2" Height="42" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" CornerRadius="6" />
+                        <Button Content="." Command="{Binding NumpadPressCommand}" CommandParameter="." Margin="2" Height="42" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" CornerRadius="6" />
+                        <Button Content="0" Command="{Binding NumpadPressCommand}" CommandParameter="0" Margin="2" Height="42" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" CornerRadius="6" />
+                        <Button Content="⌫" Command="{Binding NumpadPressCommand}" CommandParameter="⌫" Margin="2" Height="42" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" CornerRadius="6" />
+                    </UniformGrid>
+
+                    <!-- Complete Sale & Add Debt Buttons -->
+                    <Grid Grid.Row="4" RowDefinitions="Auto,Auto" RowSpacing="6">
+                        <TextBlock Grid.Row="0"
+                                Text="{Binding StatusMessage}"
+                                FontSize="12"
+                                Foreground="{DynamicResource TextSecondaryBrush}"
+                                HorizontalAlignment="Center"
+                                IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+                        <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="8">
+                            <Button Grid.Column="0"
+                                    Content="Add Debt"
+                                    Command="{Binding OpenDebtDialogCommand}"
+                                    Background="#D97706"
+                                    Foreground="White"
+                                    FontSize="15"
+                                    FontWeight="Bold"
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Center"
+                                    Padding="14"
+                                    CornerRadius="8" />
+                            <Button Grid.Column="1"
+                                    Content="Complete Sale"
+                                    Command="{Binding CompleteSaleCommand}"
+                                    Background="#2563EB"
+                                    Foreground="White"
+                                    FontSize="15"
+                                    FontWeight="Bold"
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Center"
+                                    Padding="14"
+                                    CornerRadius="8" />
+                        </Grid>
+                    </Grid>
+
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Receipt Pop-up Modal Overlay -->
+        <Border Background="#80000000"
+                IsVisible="{Binding IsReceiptOpen}">
+            <Border Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderBrushSubtle}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Width="440"
+                    MaxHeight="600"
+                    Padding="24"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+                <Grid RowDefinitions="Auto,*,Auto" RowSpacing="16">
+
+                    <!-- Receipt Header -->
+                    <StackPanel Grid.Row="0" Spacing="4" HorizontalAlignment="Center">
+                        <TextBlock Text="Sale Completed"
+                                   FontSize="20"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource AccentTextBrush}"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Text="{Binding LatestReceipt.TransactionId}"
+                                   FontSize="13"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Text="{Binding LatestReceipt.CreatedAtDisplay}"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   HorizontalAlignment="Center" />
+                    </StackPanel>
+
+                    <!-- Purchased Items List -->
+                    <Border Grid.Row="1"
+                            Background="{DynamicResource SurfaceMutedBrush}"
+                            CornerRadius="8"
+                            Padding="12">
+                        <StackPanel Spacing="8">
+                            <Grid ColumnDefinitions="*,50,80,85">
+                                <TextBlock Grid.Column="0" Text="Item" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock Grid.Column="1" Text="Qty" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" TextAlignment="Center" />
+                                <TextBlock Grid.Column="2" Text="Price" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" TextAlignment="Right" />
+                                <TextBlock Grid.Column="3" Text="Total" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" TextAlignment="Right" />
+                            </Grid>
+
+                            <Separator Background="{DynamicResource BorderBrushSubtle}" Height="1" />
+
+                            <ScrollViewer MaxHeight="260">
+                                <ItemsControl ItemsSource="{Binding LatestReceipt.Items}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="m:SaleItemRecord">
+                                            <Grid ColumnDefinitions="*,50,80,85" Margin="0,4">
+                                                <TextBlock Grid.Column="0" Text="{Binding ItemName}" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" />
+                                                <TextBlock Grid.Column="1" Text="{Binding Quantity}" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" TextAlignment="Center" />
+                                                <TextBlock Grid.Column="2" Text="{Binding UnitPrice, StringFormat='₱{0:N2}'}" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" TextAlignment="Right" />
+                                                <TextBlock Grid.Column="3" Text="{Binding LineTotal, StringFormat='₱{0:N2}'}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" TextAlignment="Right" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Totals & Close Button -->
+                    <StackPanel Grid.Row="2" Spacing="12">
+                        <StackPanel Spacing="6">
+                            <DockPanel>
+                                <TextBlock Text="Total Price:" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                <TextBlock Text="{Binding LatestReceipt.TotalPrice, StringFormat='₱{0:N2}'}" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Right" />
+                            </DockPanel>
+                            <DockPanel>
+                                <TextBlock Text="Amount Given:" FontSize="14" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock Text="{Binding LatestReceipt.AmountGiven, StringFormat='₱{0:N2}'}" FontSize="14" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Right" />
+                            </DockPanel>
+                            <DockPanel>
+                                <TextBlock Text="Change:" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" />
+                                <TextBlock Text="{Binding LatestReceipt.Change, StringFormat='₱{0:N2}'}" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource AccentTextBrush}" HorizontalAlignment="Right" />
+                            </DockPanel>
+                        </StackPanel>
+
+                        <Button Content="Done / New Sale"
+                                Command="{Binding CloseReceiptCommand}"
+                                Background="#2563EB"
+                                Foreground="White"
+                                FontSize="15"
+                                FontWeight="SemiBold"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center"
+                                Padding="12"
+                                CornerRadius="8" />
+                    </StackPanel>
+
+                </Grid>
+            </Border>
+        </Border>
+
+        <!-- Add Debt Pop-up Modal Overlay -->
+        <Border Background="#80000000"
+                IsVisible="{Binding IsDebtDialogOpen}">
+            <Border Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderBrushSubtle}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Width="380"
+                    Padding="24"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+                <StackPanel Spacing="14">
+                    <TextBlock Text="Add to Debt List"
+                            FontSize="18"
+                            FontWeight="Bold"
+                            Foreground="{DynamicResource TextPrimaryBrush}" />
+
+                    <TextBlock Text="Enter the customer's name. If they already have a balance, these items will be added to their list."
+                            FontSize="12"
+                            Foreground="{DynamicResource TextSecondaryBrush}"
+                            TextWrapping="Wrap" />
+
+                    <TextBox Text="{Binding DebtCustomerName}"
+                            PlaceholderText="Customer name (e.g., Juan Dela Cruz)"
+                            CornerRadius="8"
+                            Padding="12,10"
+                            FontSize="14" />
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Button Grid.Column="0"
+                                Content="Cancel"
+                                Command="{Binding CancelDebtDialogCommand}"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center"
+                                Padding="10"
+                                CornerRadius="8" />
+                        <Button Grid.Column="1"
+                                Content="Save Debt"
+                                Command="{Binding ConfirmAddDebtCommand}"
+                                Background="#D97706"
+                                Foreground="White"
+                                FontWeight="SemiBold"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center"
+                                Padding="10"
+                                CornerRadius="8" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Border>
+    </Grid>
+</UserControl>

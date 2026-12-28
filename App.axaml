@@ -1,0 +1,60 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:IstelPOS.ViewModels"
+             xmlns:views="using:IstelPOS.Views"
+             x:Class="IstelPOS.App">
+
+    <Application.DataTemplates>
+        <DataTemplate DataType="vm:CheckoutViewModel">
+            <views:CheckoutView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:InventoryViewModel">
+            <views:InventoryView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:SalesHistoryViewModel">
+            <views:SalesHistoryView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:DebtListViewModel">
+            <views:DebtListView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:StatisticsViewModel">
+            <views:StatisticsView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:ShiftLogViewModel">
+            <views:ShiftLogView />
+        </DataTemplate>
+    </Application.DataTemplates>
+    
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <!-- Light Mode Colors -->
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="PageBackgroundBrush" Color="#F8FAFC" />
+                    <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="SurfaceMutedBrush" Color="#F1F5F9" />
+                    <SolidColorBrush x:Key="BorderBrushSubtle" Color="#E2E8F0" />
+                    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#0F172A" />
+                    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#475569" />
+                    <SolidColorBrush x:Key="AccentTextBrush" Color="#0F766E" />
+                </ResourceDictionary>
+
+                <!-- Dark Mode Colors -->
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="PageBackgroundBrush" Color="#0F172A" />
+                    <SolidColorBrush x:Key="SurfaceBrush" Color="#1E293B" />
+                    <SolidColorBrush x:Key="SurfaceMutedBrush" Color="#334155" />
+                    <SolidColorBrush x:Key="BorderBrushSubtle" Color="#334155" />
+                    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F8FAFC" />
+                    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#CBD5E1" />
+                    <SolidColorBrush x:Key="AccentTextBrush" Color="#2DD4BF" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <FluentTheme />
+        <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+    </Application.Styles>
+</Application>
