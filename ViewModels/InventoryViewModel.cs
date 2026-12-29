@@ -34,6 +34,9 @@ public partial class InventoryViewModel : ViewModelBase
     private DateTimeOffset? _expirationDate;
 
     [ObservableProperty]
+    private string _brand = string.Empty;
+
+    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PreviewCapital))]
     private int _quantity = 1;
 
@@ -64,7 +67,6 @@ public partial class InventoryViewModel : ViewModelBase
     [NotifyPropertyChangedFor(nameof(FormTitle))]
     [NotifyPropertyChangedFor(nameof(SaveButtonText))]
     private InventoryItem? _selectedItem;
-
     public bool IsEditing => SelectedItem is not null;
     public string FormTitle => IsEditing ? "Edit Item" : "Add New Item";
     public string SaveButtonText => IsEditing ? "Save Changes" : "Add Item";
@@ -95,6 +97,7 @@ public partial class InventoryViewModel : ViewModelBase
 
         ItemName = value.ItemName;
         Category = value.Category;
+        Brand = value.Brand;
         Size = value.Size;
         Units = value.Units;
         ExpirationDate = value.ExpirationDate;
@@ -112,9 +115,10 @@ public partial class InventoryViewModel : ViewModelBase
             ? _allItems
             : _allItems.Where(i =>
                 i.ItemName.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                i.Brand.Contains(query, StringComparison.OrdinalIgnoreCase) ||
                 i.Category.Contains(query, StringComparison.OrdinalIgnoreCase));
 
-        foreach (var item in matches)
+        foreach (var item in matches.OrderBy(i => i.Quantity).ThenBy(i => i.ItemName))
             FilteredItems.Add(item);
     }
 
@@ -128,6 +132,7 @@ public partial class InventoryViewModel : ViewModelBase
         {
             SelectedItem.ItemName = ItemName.Trim();
             SelectedItem.Category = string.IsNullOrWhiteSpace(Category) ? "General" : Category.Trim();
+            SelectedItem.Brand = Brand.Trim();
             SelectedItem.Size = Size.Trim();
             SelectedItem.Units = Units.Trim();
             SelectedItem.ExpirationDate = ExpirationDate;
@@ -145,6 +150,7 @@ public partial class InventoryViewModel : ViewModelBase
                 Category = string.IsNullOrWhiteSpace(Category) ? "General" : Category.Trim(),
                 Size = Size.Trim(),
                 Units = Units.Trim(),
+                Brand = Brand.Trim(),
                 ExpirationDate = ExpirationDate,
                 Quantity = Quantity,
                 RawPrice = RawPrice,
@@ -177,6 +183,7 @@ public partial class InventoryViewModel : ViewModelBase
         ItemName = string.Empty;
         Category = string.Empty;
         Size = string.Empty;
+        Brand = string.Empty;
         Units = string.Empty;
         ExpirationDate = null;
         Quantity = 1;

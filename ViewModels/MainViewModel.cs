@@ -1,6 +1,6 @@
-using System;
 using Avalonia;
 using Avalonia.Styling;
+using System;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using IstelPOS.Data;
@@ -10,13 +10,45 @@ namespace IstelPOS.ViewModels;
 
 public partial class MainWindowViewModel : ViewModelBase
 {
-    private readonly SalesHistoryViewModel _salesHistoryViewModel = new();
-    private readonly InventoryViewModel _inventoryViewModel = new();
-    private readonly CheckoutViewModel _checkoutViewModel = new();
-    private readonly DebtListViewModel _debtListViewModel = new();
-    private readonly StatisticsViewModel _statisticsViewModel = new();
-    private readonly ShiftLogViewModel _shiftLogViewModel = new();
     private readonly DatabaseService _db = new();
+
+    private readonly CheckoutViewModel _checkoutViewModel = new();
+    private readonly InventoryViewModel _inventoryViewModel = new();
+    private readonly SalesHistoryViewModel _salesHistoryViewModel = new();
+    private readonly StatisticsViewModel _statisticsViewModel = new();
+    private readonly DebtListViewModel _debtListViewModel = new();
+    private readonly ShiftLogViewModel _shiftLogViewModel = new();
+    
+    [ObservableProperty]
+    private bool _isDarkMode = Application.Current?.ActualThemeVariant == ThemeVariant.Dark;
+
+    public string ThemeToggleText => IsDarkMode ? "Light Mode" : "Dark Mode";
+
+    [RelayCommand]
+    private void ToggleTheme()
+    {
+        if (Application.Current is null)
+            return;
+
+        IsDarkMode = !IsDarkMode;
+        Application.Current.RequestedThemeVariant = IsDarkMode
+            ? ThemeVariant.Dark
+            : ThemeVariant.Light;
+
+        OnPropertyChanged(nameof(ThemeToggleText));
+    }
+
+    [ObservableProperty]
+    private bool _isSidebarOpen = true;
+
+    [ObservableProperty]
+    private string _activeRoute = "Checkout";
+
+    [ObservableProperty]
+    private string _currentPageTitle = "Checkout";
+
+    [ObservableProperty]
+    private ViewModelBase _currentPageContent;
 
     [ObservableProperty]
     private ShiftRecord? _activeShift;
@@ -41,46 +73,14 @@ public partial class MainWindowViewModel : ViewModelBase
     public decimal LiveExpectedCash => ActiveShift?.ExpectedCash ?? 0m;
     public decimal LiveDifference => ActualCashInput - LiveExpectedCash;
 
-
     public MainWindowViewModel()
     {
-        CurrentPageContent = _checkoutViewModel;
+        _currentPageContent = _checkoutViewModel;
+        RefreshShiftState();
     }
-
-    [ObservableProperty]
-    private bool _isSidebarOpen = true;
-
-    [ObservableProperty]
-    private string _currentPageTitle = "Checkout";
-
-    [ObservableProperty]
-    private string _activeRoute = "Checkout";
-
-    [ObservableProperty]
-    private object _currentPageContent = "Checkout View — ready to build";
 
     [RelayCommand]
-    private void ToggleSidebar()
-    {
-        IsSidebarOpen = !IsSidebarOpen;
-    }
-
-    [ObservableProperty]
-    private string _themeToggleText = "Dark Mode";
-
-    [RelayCommand]
-    private void ToggleTheme()
-    {
-        if (Application.Current is null)
-            return;
-
-        var isCurrentlyDark = Application.Current.ActualThemeVariant == ThemeVariant.Dark;
-        Application.Current.RequestedThemeVariant = isCurrentlyDark
-            ? ThemeVariant.Light
-            : ThemeVariant.Dark;
-
-        ThemeToggleText = isCurrentlyDark ? "Dark Mode" : "Light Mode";
-    }
+    private void ToggleSidebar() => IsSidebarOpen = !IsSidebarOpen;
 
     [RelayCommand]
     private void Navigate(string route)
@@ -121,6 +121,7 @@ public partial class MainWindowViewModel : ViewModelBase
             _ => _checkoutViewModel
         };
     }
+
     partial void OnActualCashInputChanged(decimal value)
     {
         OnPropertyChanged(nameof(LiveDifference));
@@ -169,6 +170,8 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         ActiveShift = _db.OpenShift(OpeningCashInput);
         RefreshShiftState();
+        _checkoutViewModel.LoadItems();
+        _shiftLogViewModel.LoadFromDatabase();
         IsShiftDialogOpen = false;
     }
 
@@ -188,5 +191,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
         ShiftSummaryMessage = $"Shift closed. Expected: ₱{closed.ExpectedCash:N2} | Actual: ₱{closed.ActualCash:N2} ({diffLabel})";
         RefreshShiftState();
+        _checkoutViewModel.LoadItems();
+        _shiftLogViewModel.LoadFromDatabase();
     }
 }

@@ -35,7 +35,7 @@
         <!-- Top Bar: Search & Actions -->
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="12">
             <TextBox Grid.Column="0"
-                     PlaceholderText="Search by item name or category..."
+                     PlaceholderText="Search by item name, brand, or category..."
                      Text="{Binding SearchQuery, Mode=TwoWay}"
                      Height="40"
                      VerticalContentAlignment="Center" />
@@ -69,6 +69,13 @@
                         <StackPanel Spacing="4">
                             <TextBlock Text="Item Name" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
                             <TextBox Text="{Binding ItemName}" PlaceholderText="e.g. Coca-Cola" />
+                        </StackPanel>
+
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Brand Name" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <TextBox Text="{Binding Brand}"
+                                     PlaceholderText="e.g. Nestle, Coca-Cola, Lucky Me"
+                                     CornerRadius="6" />
                         </StackPanel>
 
                         <StackPanel Spacing="4">
@@ -175,24 +182,28 @@
                     CornerRadius="10"
                     ClipToBounds="True">
                 <DataGrid ItemsSource="{Binding FilteredItems}"
-                          SelectedItem="{Binding SelectedItem}"
-                          AutoGenerateColumns="False"
-                          IsReadOnly="False"
-                          GridLinesVisibility="Horizontal"
-                          BorderThickness="0">
+                    SelectedItem="{Binding SelectedItem}"
+                    AutoGenerateColumns="False"
+                    IsReadOnly="False"
+                    CanUserSortColumns="True"
+                    GridLinesVisibility="Horizontal"
+                    BorderThickness="0"
+                    HorizontalScrollBarVisibility="Auto"
+                    VerticalScrollBarVisibility="Auto">
                     <DataGrid.Styles>
                         <Style Selector="DataGridRow" x:DataType="m:InventoryItem">
                             <Setter Property="Background" Value="{Binding InventoryRowBackground}" />
                         </Style>
                     </DataGrid.Styles>
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="Item Name" Binding="{Binding ItemName}" Width="2*" />
-                        <DataGridTextColumn Header="Category" Binding="{Binding Category}" Width="*" />
+                        <DataGridTextColumn Header="Item Name" Binding="{Binding ItemName}" Width="Auto" MinWidth="180" />
+                        <DataGridTextColumn Header="Brand" Binding="{Binding Brand}" Width="Auto" MinWidth="130" />
+                        <DataGridTextColumn Header="Category" Binding="{Binding Category}" Width="Auto" MinWidth="140" />
                         <DataGridTextColumn Header="Size" Binding="{Binding Size}" Width="80" />
                         <DataGridTextColumn Header="Units" Binding="{Binding Units}" Width="80" />
                         <DataGridTextColumn Header="Expiration Date" Binding="{Binding ExpirationDisplay}" IsReadOnly="True" Width="130" />
 
-                        <DataGridTemplateColumn Header="Quantity" Width="90">
+                        <DataGridTemplateColumn Header="Quantity" Width="90" SortMemberPath="Quantity">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate x:DataType="m:InventoryItem">
                                     <Border Background="Transparent"

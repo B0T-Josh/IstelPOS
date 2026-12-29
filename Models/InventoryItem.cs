@@ -7,6 +7,8 @@ public partial class InventoryItem : ObservableObject
 {
     public int Id { get; set; }
 
+    public string Brand { get; set; } = string.Empty;
+
     [ObservableProperty]
     private string _itemName = string.Empty;
 

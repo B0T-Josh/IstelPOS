@@ -28,6 +28,14 @@ public partial class CheckoutViewModel : ViewModelBase
     [ObservableProperty]
     private string _statusMessage = string.Empty;
 
+    [ObservableProperty]
+    private bool _isDebtDialogOpen;
+
+    [ObservableProperty]
+    private string _debtCustomerName = string.Empty;
+
+    public bool IsShiftOpen => _db.GetActiveShift() is not null;
+
     public decimal TotalPrice => CartItems.Sum(c => c.LineTotal);
 
     public decimal AmountGiven =>
@@ -40,15 +48,23 @@ public partial class CheckoutViewModel : ViewModelBase
         _db = new DatabaseService();
         LoadItems();
     }
-    [ObservableProperty]
-    private bool _isDebtDialogOpen;
 
-    [ObservableProperty]
-    private string _debtCustomerName = string.Empty;
+    private bool EnsureShiftOpen()
+    {
+        OnPropertyChanged(nameof(IsShiftOpen));
+        if (_db.GetActiveShift() is not null)
+            return true;
+
+        StatusMessage = "No active shift. Please click 'Open Shift' in the top bar before recording transactions.";
+        return false;
+    }
 
     [RelayCommand]
     private void OpenDebtDialog()
     {
+        if (!EnsureShiftOpen())
+            return;
+
         if (CartItems.Count == 0)
         {
             StatusMessage = "Cart is empty.";
@@ -70,6 +86,9 @@ public partial class CheckoutViewModel : ViewModelBase
     [RelayCommand]
     private void ConfirmAddDebt()
     {
+        if (!EnsureShiftOpen())
+            return;
+
         if (string.IsNullOrWhiteSpace(DebtCustomerName))
         {
             StatusMessage = "Please enter the customer's name.";
@@ -102,6 +121,8 @@ public partial class CheckoutViewModel : ViewModelBase
         AvailableItems.Clear();
         foreach (var item in _db.GetAllInventoryItems())
             AvailableItems.Add(item);
+
+        OnPropertyChanged(nameof(IsShiftOpen));
     }
 
     [RelayCommand]
@@ -119,7 +140,7 @@ public partial class CheckoutViewModel : ViewModelBase
             return;
         }
 
-        if (item is null || item.Quantity <= 0)
+        if (item.Quantity <= 0)
         {
             StatusMessage = "Item is out of stock.";
             return;
@@ -212,6 +233,9 @@ public partial class CheckoutViewModel : ViewModelBase
     [RelayCommand]
     private void CompleteSale()
     {
+        if (!EnsureShiftOpen())
+            return;
+
         if (CartItems.Count == 0)
         {
             StatusMessage = "Cart is empty.";
@@ -224,7 +248,6 @@ public partial class CheckoutViewModel : ViewModelBase
             return;
         }
 
-        var shortGuid = Guid.NewGuid().ToString("N")[..6].ToUpperInvariant();
         var txnId = $"TXN-{DateTime.Now:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..6].ToUpperInvariant()}";
         var now = DateTime.Now;
 
@@ -255,6 +278,7 @@ public partial class CheckoutViewModel : ViewModelBase
         ClearCart();
         LoadItems();
     }
+
     partial void OnAmountGivenTextChanged(string value)
     {
         OnPropertyChanged(nameof(AmountGiven));

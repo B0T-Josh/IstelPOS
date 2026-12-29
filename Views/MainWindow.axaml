@@ -151,14 +151,14 @@
                                 CommandParameter="DebtList">
                             <StackPanel Orientation="Horizontal" Spacing="14">
                                 <PathIcon Width="18" Height="18"
-                                        Foreground="#E2E8F0"
-                                        Data="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20M8,12H16V14H8V12M8,16H13V18H8V16Z" />
+                                          Foreground="#E2E8F0"
+                                          Data="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20M8,12H16V14H8V12M8,16H13V18H8V16Z" />
                                 <TextBlock Text="Debt List"
-                                        VerticalAlignment="Center"
-                                        IsVisible="{Binding IsSidebarOpen}" />
+                                           VerticalAlignment="Center"
+                                           IsVisible="{Binding IsSidebarOpen}" />
                             </StackPanel>
                         </Button>
-                        
+
                         <!-- 6. Shift Log -->
                         <Button Classes="NavItem"
                                 ToolTip.Tip="Shift Log"
@@ -166,13 +166,14 @@
                                 CommandParameter="ShiftLog">
                             <StackPanel Orientation="Horizontal" Spacing="14">
                                 <PathIcon Width="18" Height="18"
-                                        Foreground="#E2E8F0"
-                                        Data="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z" />
+                                          Foreground="#E2E8F0"
+                                          Data="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z" />
                                 <TextBlock Text="Shift Log"
-                                        VerticalAlignment="Center"
-                                        IsVisible="{Binding IsSidebarOpen}" />
+                                           VerticalAlignment="Center"
+                                           IsVisible="{Binding IsSidebarOpen}" />
                             </StackPanel>
                         </Button>
+
                     </StackPanel>
                 </DockPanel>
             </Border>
