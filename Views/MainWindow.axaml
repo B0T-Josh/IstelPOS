@@ -4,6 +4,7 @@
         x:Class="IstelPOS.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="IstelPOS"
+        Icon="avares://IstelPOS/Assets/icon.png"
         WindowState="Maximized">
 
     <Window.Styles>
