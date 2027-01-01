@@ -98,7 +98,8 @@ public partial class SalesHistoryViewModel : ViewModelBase
             var term = SearchText.Trim();
             query = query.Where(i =>
                 i.TransactionId.Contains(term, StringComparison.OrdinalIgnoreCase) ||
-                i.ItemName.Contains(term, StringComparison.OrdinalIgnoreCase));
+                i.ItemName.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                (i.CashierName?.Contains(term, StringComparison.OrdinalIgnoreCase) == true));
         }
 
         var results = query.ToList();
