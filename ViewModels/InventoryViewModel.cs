@@ -71,6 +71,42 @@ public partial class InventoryViewModel : ViewModelBase
     public string FormTitle => IsEditing ? "Edit Item" : "Add New Item";
     public string SaveButtonText => IsEditing ? "Save Changes" : "Add Item";
 
+    [ObservableProperty]
+    private bool _isDeleteDialogVisible;
+
+    [ObservableProperty]
+    private string _deleteConfirmMessage = string.Empty;
+
+    [RelayCommand]
+    private void RequestDeleteSelectedItem()
+    {
+        if (SelectedItem is null)
+            return;
+
+        DeleteConfirmMessage = $"Are you sure you want to delete \"{SelectedItem.ItemName}\"? This cannot be undone.";
+        IsDeleteDialogVisible = true;
+    }
+
+    [RelayCommand]
+    private void ConfirmDeleteItem()
+    {
+        if (SelectedItem is not null)
+        {
+            _db.DeleteInventoryItem(SelectedItem.Id);
+            _allItems.Remove(SelectedItem);
+            ApplyFilter();
+            ClearForm();
+        }
+
+        IsDeleteDialogVisible = false;
+    }
+
+    [RelayCommand]
+    private void CancelDeleteItem()
+    {
+        IsDeleteDialogVisible = false;
+    }
+
     public InventoryViewModel()
     {
         _db = new DatabaseService();

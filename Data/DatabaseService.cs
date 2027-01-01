@@ -694,7 +694,7 @@ public class DatabaseService
             MarkDebtAsPaid(id);
     }
 
-    public StatisticsSnapshot GetStatistics(DateTime? since = null)
+    public StatisticsSnapshot GetStatistics(DateTime? since = null, DateTime? until = null)
     {
         var stats = new StatisticsSnapshot();
 
@@ -703,25 +703,41 @@ public class DatabaseService
         // 1. Sales, Profit, Transactions, Units Sold
         using (var salesCmd = conn.CreateCommand())
         {
-            salesCmd.CommandText = since.HasValue
-                ? """
-              SELECT COALESCE(SUM(TotalPrice), 0),
-                     COALESCE(SUM(TotalProfit), 0),
-                     COUNT(*),
-                     COALESCE(SUM(Quantity), 0)
-              FROM Sales
-              WHERE CreatedAt >= $since;
-              """
-                : """
-              SELECT COALESCE(SUM(TotalPrice), 0),
-                     COALESCE(SUM(TotalProfit), 0),
-                     COUNT(*),
-                     COALESCE(SUM(Quantity), 0)
-              FROM Sales;
-              """;
-
-            if (since.HasValue)
+            if (since.HasValue && until.HasValue)
+            {
+                salesCmd.CommandText = """
+                  SELECT COALESCE(SUM(TotalPrice), 0),
+                         COALESCE(SUM(TotalProfit), 0),
+                         COUNT(*),
+                         COALESCE(SUM(Quantity), 0)
+                  FROM Sales
+                  WHERE CreatedAt >= $since AND CreatedAt < $until;
+                  """;
                 salesCmd.Parameters.AddWithValue("$since", since.Value.ToString("o"));
+                salesCmd.Parameters.AddWithValue("$until", until.Value.ToString("o"));
+            }
+            else if (since.HasValue)
+            {
+                salesCmd.CommandText = """
+                  SELECT COALESCE(SUM(TotalPrice), 0),
+                         COALESCE(SUM(TotalProfit), 0),
+                         COUNT(*),
+                         COALESCE(SUM(Quantity), 0)
+                  FROM Sales
+                  WHERE CreatedAt >= $since;
+                  """;
+                salesCmd.Parameters.AddWithValue("$since", since.Value.ToString("o"));
+            }
+            else
+            {
+                salesCmd.CommandText = """
+                  SELECT COALESCE(SUM(TotalPrice), 0),
+                         COALESCE(SUM(TotalProfit), 0),
+                         COUNT(*),
+                         COALESCE(SUM(Quantity), 0)
+                  FROM Sales;
+                  """;
+            }
 
             using var reader = salesCmd.ExecuteReader();
             if (reader.Read())

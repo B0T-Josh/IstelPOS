@@ -23,6 +23,14 @@ public partial class SalesHistoryViewModel : ViewModelBase
     private string _dateFilter = "All";
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SelectedDateDisplay))]
+    private DateTime? _selectedDate;
+
+    public string SelectedDateDisplay => SelectedDate.HasValue
+        ? SelectedDate.Value.ToString("MMM dd, yyyy")
+        : string.Empty;
+
+    [ObservableProperty]
     private decimal _totalRevenue;
 
     [ObservableProperty]
@@ -42,21 +50,48 @@ public partial class SalesHistoryViewModel : ViewModelBase
     partial void OnSearchTextChanged(string value) => ApplyFilter();
     partial void OnDateFilterChanged(string value) => ApplyFilter();
 
+    partial void OnSelectedDateChanged(DateTime? value)
+    {
+        if (value.HasValue)
+            DateFilter = "Custom";
+
+        ApplyFilter();
+    }
+
     [RelayCommand]
-    private void SetDateFilter(string filter) => DateFilter = filter;
+    private void SetDateFilter(string filter)
+    {
+        SelectedDate = null;
+        DateFilter = filter;
+    }
+
+    [RelayCommand]
+    private void ClearDateFilter()
+    {
+        SelectedDate = null;
+        DateFilter = "All";
+    }
 
     private void ApplyFilter()
     {
         var query = _allItems.AsEnumerable();
         var today = DateTime.Today;
 
-        query = DateFilter switch
+        if (SelectedDate.HasValue)
         {
-            "Today" => query.Where(i => i.CreatedAt.Date == today),
-            "Week" => query.Where(i => i.CreatedAt.Date >= today.AddDays(-6)),
-            "Month" => query.Where(i => i.CreatedAt.Year == today.Year && i.CreatedAt.Month == today.Month),
-            _ => query
-        };
+            var targetDate = SelectedDate.Value.Date;
+            query = query.Where(i => i.CreatedAt.Date == targetDate);
+        }
+        else
+        {
+            query = DateFilter switch
+            {
+                "Today" => query.Where(i => i.CreatedAt.Date == today),
+                "Week" => query.Where(i => i.CreatedAt.Date >= today.AddDays(-6)),
+                "Month" => query.Where(i => i.CreatedAt.Year == today.Year && i.CreatedAt.Month == today.Month),
+                _ => query
+            };
+        }
 
         if (!string.IsNullOrWhiteSpace(SearchText))
         {

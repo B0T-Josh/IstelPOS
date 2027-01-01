@@ -30,212 +30,260 @@
         </Style>
     </UserControl.Styles>
 
-    <Grid RowDefinitions="Auto,*" RowSpacing="16">
+    <Grid>
+        <!-- Main Content -->
+        <Grid RowDefinitions="Auto,*" RowSpacing="16">
 
-        <!-- Top Bar: Search & Actions -->
-        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="12">
-            <TextBox Grid.Column="0"
-                     PlaceholderText="Search by item name, brand, or category..."
-                     Text="{Binding SearchQuery, Mode=TwoWay}"
-                     Height="40"
-                     VerticalContentAlignment="Center" />
+            <!-- Top Bar: Search & Actions -->
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <TextBox Grid.Column="0"
+                         PlaceholderText="Search by item name, brand, or category..."
+                         Text="{Binding SearchQuery, Mode=TwoWay}"
+                         Height="40"
+                         VerticalContentAlignment="Center" />
 
-            <Button Grid.Column="1"
-                    Content="Delete Selected"
-                    Command="{Binding DeleteSelectedItemCommand}"
-                    Background="#EF4444"
-                    Foreground="White"
-                    Padding="16,10" />
-        </Grid>
+                <Button Grid.Column="1"
+                        Content="Delete Selected"
+                        Command="{Binding RequestDeleteSelectedItemCommand}"
+                        Background="#EF4444"
+                        Foreground="White"
+                        Padding="16,10" />
+            </Grid>
 
-        <!-- Body: Add/Edit Item Form (Left) + Inventory Table (Right) -->
-        <Grid Grid.Row="1" ColumnDefinitions="340,*" ColumnSpacing="16">
+            <!-- Body: Add/Edit Item Form (Left) + Inventory Table (Right) -->
+            <Grid Grid.Row="1" ColumnDefinitions="340,*" ColumnSpacing="16">
 
-            <!-- Add / Edit Item Card -->
-            <Border Grid.Column="0"
-                    Background="{DynamicResource SurfaceBrush}"
-                    BorderBrush="{DynamicResource BorderBrushSubtle}"
-                    BorderThickness="1"
-                    CornerRadius="10"
-                    Padding="16">
-                <ScrollViewer>
-                    <StackPanel Spacing="12">
-                        <TextBlock Text="{Binding FormTitle}"
-                                   FontSize="16"
-                                   FontWeight="SemiBold"
-                                   Foreground="{DynamicResource TextPrimaryBrush}"
-                                   Margin="0,0,0,4" />
+                <!-- Add / Edit Item Card -->
+                <Border Grid.Column="0"
+                        Background="{DynamicResource SurfaceBrush}"
+                        BorderBrush="{DynamicResource BorderBrushSubtle}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="16">
+                    <ScrollViewer>
+                        <StackPanel Spacing="12">
+                            <TextBlock Text="{Binding FormTitle}"
+                                       FontSize="16"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                       Margin="0,0,0,4" />
 
-                        <StackPanel Spacing="4">
-                            <TextBlock Text="Item Name" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
-                            <TextBox Text="{Binding ItemName}" PlaceholderText="e.g. Coca-Cola" />
-                        </StackPanel>
-
-                        <StackPanel Spacing="4">
-                            <TextBlock Text="Brand Name" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
-                            <TextBox Text="{Binding Brand}"
-                                     PlaceholderText="e.g. Nestle, Coca-Cola, Lucky Me"
-                                     CornerRadius="6" />
-                        </StackPanel>
-
-                        <StackPanel Spacing="4">
-                            <TextBlock Text="Category" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
-                            <TextBox Text="{Binding Category}" PlaceholderText="e.g. Beverages" />
-                        </StackPanel>
-
-                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                            <StackPanel Grid.Column="0" Spacing="4">
-                                <TextBlock Text="Size" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
-                                <TextBox Text="{Binding Size}" PlaceholderText="e.g. 1.5L" />
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Item Name" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBox Text="{Binding ItemName}" PlaceholderText="e.g. Coca-Cola" />
                             </StackPanel>
 
-                            <StackPanel Grid.Column="1" Spacing="4">
-                                <TextBlock Text="Units" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
-                                <TextBox Text="{Binding Units}" PlaceholderText="e.g. g, mg, mL (optional)" />
-                            </StackPanel>
-                        </Grid>
-
-                        <StackPanel Spacing="4">
-                            <TextBlock Text="Expiration Date" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
-                            <DatePicker SelectedDate="{Binding ExpirationDate}"
-                                        HorizontalAlignment="Stretch"
-                                        FontSize="13" />
-                        </StackPanel>
-
-                        <StackPanel Spacing="4">
-                            <TextBlock Text="Quantity" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
-                            <NumericUpDown Value="{Binding Quantity}"
-                                           Minimum="0"
-                                           Increment="1"
-                                           FormatString="0" />
-                        </StackPanel>
-
-                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                            <StackPanel Grid.Column="0" Spacing="4">
-                                <TextBlock Text="Raw Price (₱)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
-                                <NumericUpDown Value="{Binding RawPrice}"
-                                               Minimum="0"
-                                               Increment="1"
-                                               FormatString="0.00" />
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Brand Name" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBox Text="{Binding Brand}"
+                                         PlaceholderText="e.g. Nestle, Coca-Cola, Lucky Me"
+                                         CornerRadius="6" />
                             </StackPanel>
 
-                            <StackPanel Grid.Column="1" Spacing="4">
-                                <TextBlock Text="Margin (₱)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
-                                <NumericUpDown Value="{Binding Margin}"
-                                               Minimum="0"
-                                               Increment="1"
-                                               FormatString="0.00" />
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Category" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBox Text="{Binding Category}" PlaceholderText="e.g. Beverages" />
                             </StackPanel>
-                        </Grid>
 
-                        <!-- Live Capital & New Price Preview -->
-                        <Border Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="6" Padding="10,8">
-                            <StackPanel Spacing="6">
-                                <DockPanel>
-                                    <TextBlock Text="Capital (Raw × Qty):"
-                                               FontSize="12"
-                                               Foreground="{DynamicResource TextSecondaryBrush}"
-                                               VerticalAlignment="Center" />
-                                    <TextBlock Text="{Binding PreviewCapital, StringFormat='₱{0:F2}'}"
-                                               FontWeight="Bold"
-                                               Foreground="{DynamicResource TextPrimaryBrush}"
-                                               HorizontalAlignment="Right" />
-                                </DockPanel>
-                                <DockPanel>
-                                    <TextBlock Text="New Price (Raw + Margin):"
-                                               FontSize="12"
-                                               Foreground="{DynamicResource TextSecondaryBrush}"
-                                               VerticalAlignment="Center" />
-                                    <TextBlock Text="{Binding PreviewPrice, StringFormat='₱{0:F2}'}"
-                                               FontWeight="Bold"
-                                               Foreground="{DynamicResource AccentTextBrush}"
-                                               HorizontalAlignment="Right" />
-                                </DockPanel>
-                            </StackPanel>
-                        </Border>
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                                <StackPanel Grid.Column="0" Spacing="4">
+                                    <TextBlock Text="Size" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <TextBox Text="{Binding Size}" PlaceholderText="e.g. 1.5L" />
+                                </StackPanel>
 
-                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,6,0,0">
-                            <Button Grid.Column="0"
-                                    Content="Clear"
-                                    Command="{Binding ClearFormCommand}"
-                                    HorizontalAlignment="Stretch"
-                                    HorizontalContentAlignment="Center"
-                                    Padding="10" />
-                            <Button Grid.Column="1"
-                                    Content="{Binding SaveButtonText}"
-                                    Command="{Binding SaveItemCommand}"
-                                    Background="#2563EB"
-                                    Foreground="White"
-                                    HorizontalAlignment="Stretch"
-                                    HorizontalContentAlignment="Center"
-                                    Padding="10" />
-                        </Grid>
-                    </StackPanel>
-                </ScrollViewer>
-            </Border>
+                                <StackPanel Grid.Column="1" Spacing="4">
+                                    <TextBlock Text="Units" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <TextBox Text="{Binding Units}" PlaceholderText="e.g. g, mg, mL (optional)" />
+                                </StackPanel>
+                            </Grid>
 
-            <!-- Inventory Table -->
-            <Border Grid.Column="1"
-                    Background="{DynamicResource SurfaceBrush}"
-                    BorderBrush="{DynamicResource BorderBrushSubtle}"
-                    BorderThickness="1"
-                    CornerRadius="10"
-                    ClipToBounds="True">
-                <DataGrid ItemsSource="{Binding FilteredItems}"
-                    SelectedItem="{Binding SelectedItem}"
-                    AutoGenerateColumns="False"
-                    IsReadOnly="False"
-                    CanUserSortColumns="True"
-                    GridLinesVisibility="Horizontal"
-                    BorderThickness="0"
-                    HorizontalScrollBarVisibility="Auto"
-                    VerticalScrollBarVisibility="Auto">
-                    <DataGrid.Styles>
-                        <Style Selector="DataGridRow" x:DataType="m:InventoryItem">
-                            <Setter Property="Background" Value="{Binding InventoryRowBackground}" />
-                        </Style>
-                    </DataGrid.Styles>
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="Item Name" Binding="{Binding ItemName}" Width="Auto" MinWidth="180" />
-                        <DataGridTextColumn Header="Brand" Binding="{Binding Brand}" Width="Auto" MinWidth="130" />
-                        <DataGridTextColumn Header="Category" Binding="{Binding Category}" Width="Auto" MinWidth="140" />
-                        <DataGridTextColumn Header="Size" Binding="{Binding Size}" Width="80" />
-                        <DataGridTextColumn Header="Units" Binding="{Binding Units}" Width="80" />
-                        <DataGridTextColumn Header="Expiration Date" Binding="{Binding ExpirationDisplay}" IsReadOnly="True" Width="130" />
-
-                        <DataGridTemplateColumn Header="Quantity" Width="90" SortMemberPath="Quantity">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate x:DataType="m:InventoryItem">
-                                    <Border Background="Transparent"
-                                            Classes.outOfStock="{Binding IsOutOfStock}"
-                                            Padding="10,4"
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Expiration Date" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <DatePicker SelectedDate="{Binding ExpirationDate}"
                                             HorizontalAlignment="Stretch"
-                                            VerticalAlignment="Stretch">
-                                        <TextBlock Text="{Binding Quantity}"
-                                                   VerticalAlignment="Center"
-                                                   Classes.outOfStockText="{Binding IsOutOfStock}" />
-                                    </Border>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                            <DataGridTemplateColumn.CellEditingTemplate>
-                                <DataTemplate x:DataType="m:InventoryItem">
-                                    <NumericUpDown Value="{Binding Quantity, Mode=TwoWay}"
+                                            FontSize="13" />
+                            </StackPanel>
+
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Quantity" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <NumericUpDown Value="{Binding Quantity}"
+                                               Minimum="0"
+                                               Increment="1"
+                                               FormatString="0" />
+                            </StackPanel>
+
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                                <StackPanel Grid.Column="0" Spacing="4">
+                                    <TextBlock Text="Raw Price (₱)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <NumericUpDown Value="{Binding RawPrice}"
                                                    Minimum="0"
                                                    Increment="1"
-                                                   FormatString="0"
-                                                   CornerRadius="4" />
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellEditingTemplate>
-                        </DataGridTemplateColumn>
+                                                   FormatString="0.00" />
+                                </StackPanel>
 
-                        <DataGridTextColumn Header="Raw Price" Binding="{Binding RawPrice, StringFormat='₱{0:F2}'}" Width="100" />
-                        <DataGridTextColumn Header="Capital" Binding="{Binding Capital, StringFormat='₱{0:F2}'}" IsReadOnly="True" Width="100" />
-                        <DataGridTextColumn Header="Margin" Binding="{Binding Margin, StringFormat='₱{0:F2}'}" Width="100" />
-                        <DataGridTextColumn Header="New Price" Binding="{Binding Price, StringFormat='₱{0:F2}'}" IsReadOnly="True" Width="100" />
-                    </DataGrid.Columns>
-                </DataGrid>
-            </Border>
+                                <StackPanel Grid.Column="1" Spacing="4">
+                                    <TextBlock Text="Margin (₱)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <NumericUpDown Value="{Binding Margin}"
+                                                   Minimum="0"
+                                                   Increment="1"
+                                                   FormatString="0.00" />
+                                </StackPanel>
+                            </Grid>
 
+                            <!-- Live Capital & New Price Preview -->
+                            <Border Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="6" Padding="10,8">
+                                <StackPanel Spacing="6">
+                                    <DockPanel>
+                                        <TextBlock Text="Capital (Raw × Qty):"
+                                                   FontSize="12"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                                   VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding PreviewCapital, StringFormat='₱{0:F2}'}"
+                                                   FontWeight="Bold"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                                   HorizontalAlignment="Right" />
+                                    </DockPanel>
+                                    <DockPanel>
+                                        <TextBlock Text="New Price (Raw + Margin):"
+                                                   FontSize="12"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                                   VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding PreviewPrice, StringFormat='₱{0:F2}'}"
+                                                   FontWeight="Bold"
+                                                   Foreground="{DynamicResource AccentTextBrush}"
+                                                   HorizontalAlignment="Right" />
+                                    </DockPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,6,0,0">
+                                <Button Grid.Column="0"
+                                        Content="Clear"
+                                        Command="{Binding ClearFormCommand}"
+                                        HorizontalAlignment="Stretch"
+                                        HorizontalContentAlignment="Center"
+                                        Padding="10" />
+                                <Button Grid.Column="1"
+                                        Content="{Binding SaveButtonText}"
+                                        Command="{Binding SaveItemCommand}"
+                                        Background="#2563EB"
+                                        Foreground="White"
+                                        HorizontalAlignment="Stretch"
+                                        HorizontalContentAlignment="Center"
+                                        Padding="10" />
+                            </Grid>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+
+                <!-- Inventory Table -->
+                <Border Grid.Column="1"
+                        Background="{DynamicResource SurfaceBrush}"
+                        BorderBrush="{DynamicResource BorderBrushSubtle}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        ClipToBounds="True">
+                    <DataGrid ItemsSource="{Binding FilteredItems}"
+                              SelectedItem="{Binding SelectedItem}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="False"
+                              CanUserSortColumns="True"
+                              GridLinesVisibility="Horizontal"
+                              BorderThickness="0"
+                              HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Auto">
+                        <DataGrid.Styles>
+                            <Style Selector="DataGridRow" x:DataType="m:InventoryItem">
+                                <Setter Property="Background" Value="{Binding InventoryRowBackground}" />
+                            </Style>
+                        </DataGrid.Styles>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Item Name" Binding="{Binding ItemName}" Width="Auto" MinWidth="180" />
+                            <DataGridTextColumn Header="Brand" Binding="{Binding Brand}" Width="Auto" MinWidth="130" />
+                            <DataGridTextColumn Header="Category" Binding="{Binding Category}" Width="Auto" MinWidth="140" />
+                            <DataGridTextColumn Header="Size" Binding="{Binding Size}" Width="80" />
+                            <DataGridTextColumn Header="Units" Binding="{Binding Units}" Width="80" />
+                            <DataGridTextColumn Header="Expiration Date" Binding="{Binding ExpirationDisplay}" IsReadOnly="True" Width="130" />
+
+                            <DataGridTemplateColumn Header="Quantity" Width="90" SortMemberPath="Quantity">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate x:DataType="m:InventoryItem">
+                                        <Border Background="Transparent"
+                                                Classes.outOfStock="{Binding IsOutOfStock}"
+                                                Padding="10,4"
+                                                HorizontalAlignment="Stretch"
+                                                VerticalAlignment="Stretch">
+                                            <TextBlock Text="{Binding Quantity}"
+                                                       VerticalAlignment="Center"
+                                                       Classes.outOfStockText="{Binding IsOutOfStock}" />
+                                        </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                                <DataGridTemplateColumn.CellEditingTemplate>
+                                    <DataTemplate x:DataType="m:InventoryItem">
+                                        <NumericUpDown Value="{Binding Quantity, Mode=TwoWay}"
+                                                       Minimum="0"
+                                                       Increment="1"
+                                                       FormatString="0"
+                                                       CornerRadius="4" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellEditingTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTextColumn Header="Raw Price" Binding="{Binding RawPrice, StringFormat='₱{0:F2}'}" Width="100" />
+                            <DataGridTextColumn Header="Capital" Binding="{Binding Capital, StringFormat='₱{0:F2}'}" IsReadOnly="True" Width="100" />
+                            <DataGridTextColumn Header="Margin" Binding="{Binding Margin, StringFormat='₱{0:F2}'}" Width="100" />
+                            <DataGridTextColumn Header="New Price" Binding="{Binding Price, StringFormat='₱{0:F2}'}" IsReadOnly="True" Width="100" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+
+            </Grid>
         </Grid>
+
+        <!-- Delete Confirmation Modal Overlay -->
+        <Border IsVisible="{Binding IsDeleteDialogVisible}"
+                Background="#80000000"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Stretch"
+                ZIndex="100">
+            <Border Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderBrushSubtle}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="24"
+                    Width="380"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+                <StackPanel Spacing="16">
+                    <TextBlock Text="Delete Item?"
+                               FontSize="18"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TextPrimaryBrush}" />
+
+                    <TextBlock Text="{Binding DeleteConfirmMessage}"
+                               FontSize="14"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TextSecondaryBrush}" />
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,4,0,0">
+                        <Button Grid.Column="0"
+                                Content="Cancel"
+                                Command="{Binding CancelDeleteItemCommand}"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center"
+                                Padding="10" />
+                        <Button Grid.Column="1"
+                                Content="Delete"
+                                Command="{Binding ConfirmDeleteItemCommand}"
+                                Background="#EF4444"
+                                Foreground="White"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center"
+                                Padding="10" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Border>
     </Grid>
 </UserControl>

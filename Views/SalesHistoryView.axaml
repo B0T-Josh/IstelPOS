@@ -21,6 +21,39 @@
                 <Button Content="Today" Command="{Binding SetDateFilterCommand}" CommandParameter="Today" CornerRadius="8" Padding="14,8" />
                 <Button Content="7 Days" Command="{Binding SetDateFilterCommand}" CommandParameter="Week" CornerRadius="8" Padding="14,8" />
                 <Button Content="Month" Command="{Binding SetDateFilterCommand}" CommandParameter="Month" CornerRadius="8" Padding="14,8" />
+
+                <!-- Calendar Popup Button -->
+                <Button ToolTip.Tip="Pick a specific date"
+                        CornerRadius="8"
+                        Padding="10,8"
+                        Background="{DynamicResource SurfaceBrush}"
+                        BorderBrush="{DynamicResource BorderBrushSubtle}"
+                        BorderThickness="1">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <PathIcon Width="16" Height="16"
+                                  Foreground="{DynamicResource TextPrimaryBrush}"
+                                  Data="M19,4H18V2H16V4H8V2H6V4H5A2,2 0 0,0 3,6V20A2,2 0 0,0 5,22H19A2,2 0 0,0 21,20V6A2,2 0 0,0 19,4M19,20H5V10H19V20M19,8H5V6H19V8Z" />
+                        <TextBlock Text="{Binding SelectedDateDisplay}"
+                                   IsVisible="{Binding SelectedDateDisplay.Length}"
+                                   FontSize="12"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <Button.Flyout>
+                        <Flyout Placement="BottomEdgeAlignedRight">
+                            <StackPanel Spacing="8" Margin="4">
+                                <Calendar SelectionMode="SingleDate"
+                                          SelectedDate="{Binding SelectedDate, Mode=TwoWay}" />
+                                <Button Content="Clear Date (Show All)"
+                                        Command="{Binding ClearDateFilterCommand}"
+                                        HorizontalAlignment="Stretch"
+                                        HorizontalContentAlignment="Center"
+                                        CornerRadius="6"
+                                        Padding="8,6" />
+                            </StackPanel>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
             </StackPanel>
 
             <Border Grid.Column="2"

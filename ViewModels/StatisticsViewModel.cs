@@ -23,6 +23,14 @@ public partial class StatisticsViewModel : ViewModelBase
     private string _selectedPeriod = "Today";
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SelectedDateDisplay))]
+    private DateTime? _selectedDate;
+
+    public string SelectedDateDisplay => SelectedDate.HasValue
+        ? SelectedDate.Value.ToString("MMM dd, yyyy")
+        : string.Empty;
+
+    [ObservableProperty]
     private StatisticsSnapshot _stats = new();
 
     public StatisticsViewModel()
@@ -30,11 +38,34 @@ public partial class StatisticsViewModel : ViewModelBase
         LoadFromDatabase();
     }
 
-    partial void OnSelectedPeriodChanged(string value) => LoadFromDatabase();
+    partial void OnSelectedPeriodChanged(string value)
+    {
+        if (SelectedDate.HasValue)
+            SelectedDate = null;
+
+        LoadFromDatabase();
+    }
+
+    partial void OnSelectedDateChanged(DateTime? value) => LoadFromDatabase();
+
+    [RelayCommand]
+    private void ClearDateFilter()
+    {
+        SelectedDate = null;
+        LoadFromDatabase();
+    }
 
     [RelayCommand]
     public void LoadFromDatabase()
     {
+        if (SelectedDate.HasValue)
+        {
+            var start = SelectedDate.Value.Date;
+            var end = start.AddDays(1);
+            Stats = _db.GetStatistics(start, end);
+            return;
+        }
+
         var today = DateTime.Today;
         DateTime? startDate = SelectedPeriod switch
         {
