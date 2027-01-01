@@ -12,6 +12,7 @@ namespace IstelPOS.ViewModels;
 public partial class ShiftLogViewModel : ViewModelBase
 {
     private readonly DatabaseService _db = new();
+
     private List<ShiftRecord> _allShifts = new();
 
     public ObservableCollection<ShiftRecord> FilteredShifts { get; } = new();
@@ -45,7 +46,8 @@ public partial class ShiftLogViewModel : ViewModelBase
             var term = SearchText.Trim();
             query = query.Where(s =>
                 s.DateDisplay.Contains(term, StringComparison.OrdinalIgnoreCase) ||
-                s.StatusDisplay.Contains(term, StringComparison.OrdinalIgnoreCase));
+                s.StatusDisplay.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                (s.CashierName?.Contains(term, StringComparison.OrdinalIgnoreCase) == true));
         }
 
         var results = query.ToList();

@@ -11,7 +11,7 @@
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
             <TextBox Grid.Column="0"
                      Text="{Binding SearchText}"
-                     PlaceholderText="Search by date (e.g. 2026-12-28) or status (Open/Closed)..."
+                     PlaceholderText="Search by date (e.g. 2026-12-28), cashier name, or status (Open/Closed)..."
                      Height="40"
                      CornerRadius="6"
                      VerticalContentAlignment="Center" />
@@ -46,9 +46,11 @@
                       AutoGenerateColumns="False"
                       IsReadOnly="True"
                       GridLinesVisibility="Horizontal"
-                      BorderThickness="0">
+                      BorderThickness="0"
+                      HorizontalScrollBarVisibility="Auto">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Date" Binding="{Binding DateDisplay}" Width="120" />
+                    <DataGridTextColumn Header="Cashier" Binding="{Binding CashierName}" Width="140" />
                     <DataGridTextColumn Header="Open / Close Time" Binding="{Binding OpenCloseTimeDisplay}" Width="190" />
                     <DataGridTextColumn Header="Cash on Hand (Open)" Binding="{Binding OpeningCash, StringFormat='₱{0:N2}'}" Width="160" />
                     <DataGridTextColumn Header="Cash Sales" Binding="{Binding CashSales, StringFormat='₱{0:N2}'}" Width="130" />

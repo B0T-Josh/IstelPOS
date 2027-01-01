@@ -11,6 +11,7 @@ public class SaleRecord
     public decimal AmountGiven { get; set; }
     public decimal Change { get; set; }
     public List<SaleItemRecord> Items { get; set; } = new();
+    public string CashierName { get; set; } = string.Empty;
 
     public string CreatedAtDisplay => CreatedAt.ToString("yyyy-MM-dd hh:mm tt");
 }
@@ -29,6 +30,7 @@ public class SaleItemRecord
     // Computed per-row values
     public decimal Margin => UnitMargin * Quantity;
     public decimal LineTotal => UnitPrice * Quantity;
+    public string CashierName { get; set; } = string.Empty;
 
     public string CreatedAtDisplay => CreatedAt.ToString("yyyy-MM-dd hh:mm tt");
 }

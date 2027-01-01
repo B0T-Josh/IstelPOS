@@ -9,62 +9,92 @@
         <!-- Main Checkout Layout -->
         <Grid ColumnDefinitions="*,420" ColumnSpacing="16" Margin="20">
 
-            <!-- Left Side: Product Cards Grid -->
-            <ScrollViewer Grid.Column="0">
-                <ItemsControl ItemsSource="{Binding AvailableItems}">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <WrapPanel Orientation="Horizontal" />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="m:InventoryItem">
-                            <Button Command="{Binding $parent[UserControl].((vm:CheckoutViewModel)DataContext).AddToCartCommand}"
-                                    CommandParameter="{Binding}"
-                                    Width="165"
-                                    Height="120"
-                                    Margin="0,0,12,12"
-                                    Padding="12"
-                                    CornerRadius="10"
-                                    Background="{Binding StockBackground}"
-                                    BorderBrush="{DynamicResource BorderBrushSubtle}"
-                                    BorderThickness="1"
-                                    HorizontalContentAlignment="Stretch"
-                                    VerticalContentAlignment="Stretch">
-                                <Grid RowDefinitions="Auto,*,Auto">
-                                    <TextBlock Grid.Row="0"
-                                               Text="{Binding ItemName}"
-                                               FontSize="14"
-                                               FontWeight="Bold"
-                                               Foreground="White"
-                                               TextWrapping="Wrap"
-                                               MaxLines="2" />
-                                    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="4" Margin="0,4,0,0">
-                                        <TextBlock Text="{Binding Size}"
-                                                   FontSize="12"
-                                                   Foreground="#E2E8F0" />
-                                        <TextBlock Text="{Binding Units}"
-                                                   FontSize="12"
-                                                   Foreground="#E2E8F0" />
-                                    </StackPanel>
-                                    <DockPanel Grid.Row="2">
-                                        <TextBlock Text="{Binding Price, StringFormat='₱{0:N2}'}"
-                                                   FontSize="15"
+            <!-- Left Side: Search/Category Bar + Product Cards Grid -->
+            <Grid Grid.Column="0" RowDefinitions="Auto,*" RowSpacing="12">
+
+                <!-- Search & Category Filter Bar -->
+                <Grid Grid.Row="0" ColumnDefinitions="*,180,Auto" ColumnSpacing="10">
+                    <TextBox Grid.Column="0"
+                             Text="{Binding SearchQuery, Mode=TwoWay}"
+                             PlaceholderText="Search by item name, brand, or category..."
+                             Height="40"
+                             VerticalContentAlignment="Center"
+                             CornerRadius="8" />
+
+                    <ComboBox Grid.Column="1"
+                              ItemsSource="{Binding CategoryOptions}"
+                              SelectedItem="{Binding SelectedCategory, Mode=TwoWay}"
+                              Height="40"
+                              HorizontalAlignment="Stretch"
+                              VerticalContentAlignment="Center"
+                              CornerRadius="8" />
+
+                    <Button Grid.Column="2"
+                            Content="Reset"
+                            Command="{Binding ClearFiltersCommand}"
+                            Height="40"
+                            Padding="14,0"
+                            VerticalContentAlignment="Center"
+                            CornerRadius="8" />
+                </Grid>
+
+                <!-- Product Cards Grid -->
+                <ScrollViewer Grid.Row="1">
+                    <ItemsControl ItemsSource="{Binding AvailableItems}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="m:InventoryItem">
+                                <Button Command="{Binding $parent[UserControl].((vm:CheckoutViewModel)DataContext).AddToCartCommand}"
+                                        CommandParameter="{Binding}"
+                                        Width="165"
+                                        Height="120"
+                                        Margin="0,0,12,12"
+                                        Padding="12"
+                                        CornerRadius="10"
+                                        Background="{Binding StockBackground}"
+                                        BorderBrush="{DynamicResource BorderBrushSubtle}"
+                                        BorderThickness="1"
+                                        HorizontalContentAlignment="Stretch"
+                                        VerticalContentAlignment="Stretch">
+                                    <Grid RowDefinitions="Auto,*,Auto">
+                                        <TextBlock Grid.Row="0"
+                                                   Text="{Binding ItemName}"
+                                                   FontSize="14"
                                                    FontWeight="Bold"
-                                                   Foreground="White" />
-                                        <TextBlock Text="{Binding Quantity, StringFormat='Qty: {0}'}"
-                                                   FontSize="12"
-                                                   FontWeight="SemiBold"
-                                                   Foreground="#F8FAFC"
-                                                   HorizontalAlignment="Right"
-                                                   VerticalAlignment="Center" />
-                                    </DockPanel>
-                                </Grid>
-                            </Button>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </ScrollViewer>
+                                                   Foreground="White"
+                                                   TextWrapping="Wrap"
+                                                   MaxLines="2" />
+                                        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="4" Margin="0,4,0,0">
+                                            <TextBlock Text="{Binding Size}"
+                                                       FontSize="12"
+                                                       Foreground="#E2E8F0" />
+                                            <TextBlock Text="{Binding Units}"
+                                                       FontSize="12"
+                                                       Foreground="#E2E8F0" />
+                                        </StackPanel>
+                                        <DockPanel Grid.Row="2">
+                                            <TextBlock Text="{Binding Price, StringFormat='₱{0:N2}'}"
+                                                       FontSize="15"
+                                                       FontWeight="Bold"
+                                                       Foreground="White" />
+                                            <TextBlock Text="{Binding Quantity, StringFormat='Qty: {0}'}"
+                                                       FontSize="12"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="#F8FAFC"
+                                                       HorizontalAlignment="Right"
+                                                       VerticalAlignment="Center" />
+                                        </DockPanel>
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
 
             <!-- Right Side: Cart + Totals + Numpad + Complete Sale -->
             <Border Grid.Column="1"
@@ -201,11 +231,11 @@
                     <!-- Complete Sale & Add Debt Buttons -->
                     <Grid Grid.Row="4" RowDefinitions="Auto,Auto" RowSpacing="6">
                         <TextBlock Grid.Row="0"
-                                Text="{Binding StatusMessage}"
-                                FontSize="12"
-                                Foreground="{DynamicResource TextSecondaryBrush}"
-                                HorizontalAlignment="Center"
-                                IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                   Text="{Binding StatusMessage}"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   HorizontalAlignment="Center"
+                                   IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
                         <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="8">
                             <Button Grid.Column="0"
@@ -265,6 +295,11 @@
                                    HorizontalAlignment="Center" />
                         <TextBlock Text="{Binding LatestReceipt.CreatedAtDisplay}"
                                    FontSize="12"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Text="{Binding LatestReceipt.CashierName, StringFormat='Cashier: {0}'}"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextSecondaryBrush}"
                                    HorizontalAlignment="Center" />
                     </StackPanel>
@@ -347,20 +382,20 @@
                     VerticalAlignment="Center">
                 <StackPanel Spacing="14">
                     <TextBlock Text="Add to Debt List"
-                            FontSize="18"
-                            FontWeight="Bold"
-                            Foreground="{DynamicResource TextPrimaryBrush}" />
+                               FontSize="18"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TextPrimaryBrush}" />
 
                     <TextBlock Text="Enter the customer's name. If they already have a balance, these items will be added to their list."
-                            FontSize="12"
-                            Foreground="{DynamicResource TextSecondaryBrush}"
-                            TextWrapping="Wrap" />
+                               FontSize="12"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               TextWrapping="Wrap" />
 
                     <TextBox Text="{Binding DebtCustomerName}"
-                            PlaceholderText="Customer name (e.g., Juan Dela Cruz)"
-                            CornerRadius="8"
-                            Padding="12,10"
-                            FontSize="14" />
+                             PlaceholderText="Customer name (e.g., Juan Dela Cruz)"
+                             CornerRadius="8"
+                             Padding="12,10"
+                             FontSize="14" />
 
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
                         <Button Grid.Column="0"

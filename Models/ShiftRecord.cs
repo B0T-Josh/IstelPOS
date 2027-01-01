@@ -12,6 +12,7 @@ public class ShiftRecord
     public decimal ExpectedCash { get; set; }
     public decimal? ActualCash { get; set; }
     public decimal? Difference { get; set; }
+    public string CashierName { get; set; } = string.Empty;
     public string Status { get; set; } = "Open"; // "Open" or "Closed"
 
     public string DateDisplay => OpenedAt.ToString("yyyy-MM-dd");

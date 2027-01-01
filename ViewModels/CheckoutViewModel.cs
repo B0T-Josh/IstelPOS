@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -11,9 +12,17 @@ namespace IstelPOS.ViewModels;
 public partial class CheckoutViewModel : ViewModelBase
 {
     private readonly DatabaseService _db;
+    private List<InventoryItem> _allItems = new();
 
     public ObservableCollection<InventoryItem> AvailableItems { get; } = new();
+    public ObservableCollection<string> CategoryOptions { get; } = new() { "All Categories" };
     public ObservableCollection<CartItem> CartItems { get; } = new();
+
+    [ObservableProperty]
+    private string _searchQuery = string.Empty;
+
+    [ObservableProperty]
+    private string _selectedCategory = "All Categories";
 
     [ObservableProperty]
     private bool _isReceiptOpen;
@@ -47,6 +56,41 @@ public partial class CheckoutViewModel : ViewModelBase
     {
         _db = new DatabaseService();
         LoadItems();
+    }
+
+    partial void OnSearchQueryChanged(string value) => ApplyFilter();
+
+    partial void OnSelectedCategoryChanged(string value) => ApplyFilter();
+
+    [RelayCommand]
+    private void ClearFilters()
+    {
+        SearchQuery = string.Empty;
+        SelectedCategory = "All Categories";
+    }
+
+    private void ApplyFilter()
+    {
+        var query = _allItems.AsEnumerable();
+
+        if (!string.IsNullOrWhiteSpace(SelectedCategory) && SelectedCategory != "All Categories")
+        {
+            query = query.Where(i =>
+                string.Equals(i.Category, SelectedCategory, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (!string.IsNullOrWhiteSpace(SearchQuery))
+        {
+            var term = SearchQuery.Trim();
+            query = query.Where(i =>
+                i.ItemName.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                (i.Brand?.Contains(term, StringComparison.OrdinalIgnoreCase) == true) ||
+                (i.Category?.Contains(term, StringComparison.OrdinalIgnoreCase) == true));
+        }
+
+        AvailableItems.Clear();
+        foreach (var item in query)
+            AvailableItems.Add(item);
     }
 
     private bool EnsureShiftOpen()
@@ -118,10 +162,26 @@ public partial class CheckoutViewModel : ViewModelBase
 
     public void LoadItems()
     {
-        AvailableItems.Clear();
-        foreach (var item in _db.GetAllInventoryItems())
-            AvailableItems.Add(item);
+        _allItems = _db.GetAllInventoryItems();
 
+        var previousCategory = SelectedCategory;
+        var distinctCategories = _allItems
+            .Select(i => i.Category?.Trim())
+            .Where(c => !string.IsNullOrWhiteSpace(c))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(c => c, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        CategoryOptions.Clear();
+        CategoryOptions.Add("All Categories");
+        foreach (var category in distinctCategories)
+            CategoryOptions.Add(category!);
+
+        SelectedCategory = CategoryOptions.Contains(previousCategory)
+            ? previousCategory
+            : "All Categories";
+
+        ApplyFilter();
         OnPropertyChanged(nameof(IsShiftOpen));
     }
 
@@ -248,6 +308,11 @@ public partial class CheckoutViewModel : ViewModelBase
             return;
         }
 
+        var activeShift = _db.GetActiveShift();
+        var cashierName = string.IsNullOrWhiteSpace(activeShift?.CashierName)
+            ? "Unknown"
+            : activeShift.CashierName;
+
         var txnId = $"TXN-{DateTime.Now:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..6].ToUpperInvariant()}";
         var now = DateTime.Now;
 
@@ -255,6 +320,7 @@ public partial class CheckoutViewModel : ViewModelBase
         {
             TransactionId = txnId,
             CreatedAt = now,
+            CashierName = cashierName,
             TotalPrice = TotalPrice,
             AmountGiven = AmountGiven,
             Change = Change,
@@ -262,6 +328,7 @@ public partial class CheckoutViewModel : ViewModelBase
             {
                 TransactionId = txnId,
                 CreatedAt = now,
+                CashierName = cashierName,
                 ItemId = c.ItemId,
                 ItemName = c.ItemName,
                 Quantity = c.Quantity,

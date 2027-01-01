@@ -242,10 +242,17 @@
                                        FontWeight="Bold"
                                        Foreground="{DynamicResource TextPrimaryBrush}" />
 
-                            <TextBlock Text="Enter your starting cash on hand (panukli) in the drawer."
+                            <TextBlock Text="Enter the cashier on duty and starting cash on hand (panukli) in the drawer."
                                        FontSize="12"
                                        Foreground="{DynamicResource TextSecondaryBrush}"
                                        TextWrapping="Wrap" />
+
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Cashier on Duty" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBox Text="{Binding OpeningCashierName, Mode=TwoWay}"
+                                         PlaceholderText="Enter cashier name..."
+                                         CornerRadius="8" />
+                            </StackPanel>
 
                             <StackPanel Spacing="4">
                                 <TextBlock Text="Opening Cash (₱)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
@@ -258,7 +265,7 @@
 
                             <TextBlock Text="{Binding ShiftSummaryMessage}"
                                        FontSize="12"
-                                       Foreground="#16A34A"
+                                       Foreground="#EF4444"
                                        TextWrapping="Wrap"
                                        IsVisible="{Binding ShiftSummaryMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
@@ -294,6 +301,10 @@
                                     CornerRadius="8"
                                     Padding="12">
                                 <StackPanel Spacing="6">
+                                    <DockPanel>
+                                        <TextBlock Text="Cashier on Duty:" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                        <TextBlock Text="{Binding ActiveShift.CashierName}" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                                    </DockPanel>
                                     <DockPanel>
                                         <TextBlock Text="Opening Cash:" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" />
                                         <TextBlock Text="{Binding ActiveShift.OpeningCash, StringFormat='₱{0:N2}'}" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Right" />

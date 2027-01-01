@@ -61,6 +61,7 @@ public class DatabaseService
                 TotalPrice REAL NOT NULL,
                 TotalProfit REAL NOT NULL,
                 PaymentMethod TEXT NOT NULL DEFAULT 'Cash',
+                CashierName TEXT NOT NULL DEFAULT '',
                 CreatedAt TEXT NOT NULL
             );
 
@@ -84,6 +85,7 @@ public class DatabaseService
                 Id INTEGER PRIMARY KEY AUTOINCREMENT,
                 OpenedAt TEXT NOT NULL,
                 ClosedAt TEXT,
+                CashierName TEXT NOT NULL DEFAULT '',
                 OpeningCash REAL NOT NULL,
                 CashSales REAL NOT NULL DEFAULT 0,
                 ExpectedCash REAL NOT NULL DEFAULT 0,
@@ -95,15 +97,25 @@ public class DatabaseService
 
         cmd.ExecuteNonQuery();
 
-        try
+        string[] migrations =
         {
-            using var alterCmd = conn.CreateCommand();
-            alterCmd.CommandText = "ALTER TABLE Inventory ADD COLUMN Brand TEXT NOT NULL DEFAULT '';";
-            alterCmd.ExecuteNonQuery();
-        }
-        catch (SqliteException)
+            "ALTER TABLE Inventory ADD COLUMN Brand TEXT NOT NULL DEFAULT '';",
+            "ALTER TABLE Sales ADD COLUMN CashierName TEXT NOT NULL DEFAULT '';",
+            "ALTER TABLE Shifts ADD COLUMN CashierName TEXT NOT NULL DEFAULT '';"
+        };
+
+        foreach (var sql in migrations)
         {
-            // Column already exists — safe to ignore
+            try
+            {
+                using var alterCmd = conn.CreateCommand();
+                alterCmd.CommandText = sql;
+                alterCmd.ExecuteNonQuery();
+            }
+            catch (SqliteException)
+            {
+                // Column already exists — safe to ignore
+            }
         }
     }
 
@@ -142,17 +154,16 @@ public class DatabaseService
 
         return items;
     }
+
     public int AddInventoryItem(InventoryItem item)
     {
-
-
         using var conn = GetConnection();
         using var cmd = conn.CreateCommand();
         cmd.CommandText = """
-    INSERT INTO Inventory (ItemName, Brand, Category, Size, Units, ExpirationDate, Quantity, RawPrice, Margin, Price)
-    VALUES ($name, $brand, $cat, $size, $units, $exp, $qty, $raw, $margin, $price);
-    SELECT last_insert_rowid();
-    """;
+            INSERT INTO Inventory (ItemName, Brand, Category, Size, Units, ExpirationDate, Quantity, RawPrice, Margin, Price)
+            VALUES ($name, $brand, $cat, $size, $units, $exp, $qty, $raw, $margin, $price);
+            SELECT last_insert_rowid();
+            """;
         cmd.Parameters.AddWithValue("$name", item.ItemName);
         cmd.Parameters.AddWithValue("$brand", item.Brand ?? string.Empty);
         cmd.Parameters.AddWithValue("$cat", item.Category ?? string.Empty);
@@ -170,24 +181,25 @@ public class DatabaseService
     }
 
     public int InsertInventoryItem(InventoryItem item) => AddInventoryItem(item);
+
     public void UpdateInventoryItem(InventoryItem item)
     {
         using var conn = GetConnection();
         using var cmd = conn.CreateCommand();
         cmd.CommandText = """
-    UPDATE Inventory
-    SET ItemName = $name,
-        Brand = $brand,
-        Category = $cat,
-        Size = $size,
-        Units = $units,
-        ExpirationDate = $exp,
-        Quantity = $qty,
-        RawPrice = $raw,
-        Margin = $margin,
-        Price = $price
-    WHERE Id = $id;
-    """;
+            UPDATE Inventory
+            SET ItemName = $name,
+                Brand = $brand,
+                Category = $cat,
+                Size = $size,
+                Units = $units,
+                ExpirationDate = $exp,
+                Quantity = $qty,
+                RawPrice = $raw,
+                Margin = $margin,
+                Price = $price
+            WHERE Id = $id;
+            """;
         cmd.Parameters.AddWithValue("$id", item.Id);
         cmd.Parameters.AddWithValue("$name", item.ItemName);
         cmd.Parameters.AddWithValue("$brand", item.Brand ?? string.Empty);
@@ -215,11 +227,23 @@ public class DatabaseService
     // SALES
     // =========================================================================
 
-    public void RecordSale(int? inventoryItemId, string itemName, string category, int quantity, decimal rawPrice, decimal price, decimal margin, string paymentMethod = "Cash")
+    public void RecordSale(
+        int? inventoryItemId,
+        string itemName,
+        string category,
+        int quantity,
+        decimal rawPrice,
+        decimal price,
+        decimal margin,
+        string paymentMethod = "Cash",
+        string cashierName = "")
     {
         var now = DateTime.Now;
         var totalPrice = price * quantity;
         var totalProfit = margin * quantity;
+        var resolvedCashier = string.IsNullOrWhiteSpace(cashierName)
+            ? GetActiveShift()?.CashierName ?? string.Empty
+            : cashierName.Trim();
 
         using var conn = GetConnection();
         using var tx = conn.BeginTransaction();
@@ -228,8 +252,8 @@ public class DatabaseService
         {
             insertCmd.Transaction = tx;
             insertCmd.CommandText = """
-                INSERT INTO Sales (InventoryItemId, ItemName, Category, Quantity, RawPrice, Price, Margin, TotalPrice, TotalProfit, PaymentMethod, CreatedAt)
-                VALUES ($invId, $name, $cat, $qty, $raw, $price, $margin, $totalPrice, $totalProfit, $payment, $createdAt);
+                INSERT INTO Sales (InventoryItemId, ItemName, Category, Quantity, RawPrice, Price, Margin, TotalPrice, TotalProfit, PaymentMethod, CashierName, CreatedAt)
+                VALUES ($invId, $name, $cat, $qty, $raw, $price, $margin, $totalPrice, $totalProfit, $payment, $cashier, $createdAt);
                 """;
             insertCmd.Parameters.AddWithValue("$invId", inventoryItemId.HasValue ? inventoryItemId.Value : DBNull.Value);
             insertCmd.Parameters.AddWithValue("$name", itemName);
@@ -241,6 +265,7 @@ public class DatabaseService
             insertCmd.Parameters.AddWithValue("$totalPrice", Convert.ToDouble(totalPrice));
             insertCmd.Parameters.AddWithValue("$totalProfit", Convert.ToDouble(totalProfit));
             insertCmd.Parameters.AddWithValue("$payment", paymentMethod);
+            insertCmd.Parameters.AddWithValue("$cashier", resolvedCashier);
             insertCmd.Parameters.AddWithValue("$createdAt", now.ToString("o"));
             insertCmd.ExecuteNonQuery();
         }
@@ -329,6 +354,8 @@ public class DatabaseService
     public void MarkDebtAsPaid(int debtId)
     {
         var now = DateTime.Now;
+        var cashierName = GetActiveShift()?.CashierName ?? string.Empty;
+
         using var conn = GetConnection();
         using var tx = conn.BeginTransaction();
 
@@ -370,8 +397,8 @@ public class DatabaseService
         {
             saleCmd.Transaction = tx;
             saleCmd.CommandText = """
-                INSERT INTO Sales (InventoryItemId, ItemName, Category, Quantity, RawPrice, Price, Margin, TotalPrice, TotalProfit, PaymentMethod, CreatedAt)
-                VALUES ($invId, $name, $cat, $qty, $raw, $price, $margin, $totalPrice, $totalProfit, 'Debt Payment', $createdAt);
+                INSERT INTO Sales (InventoryItemId, ItemName, Category, Quantity, RawPrice, Price, Margin, TotalPrice, TotalProfit, PaymentMethod, CashierName, CreatedAt)
+                VALUES ($invId, $name, $cat, $qty, $raw, $price, $margin, $totalPrice, $totalProfit, 'Debt Payment', $cashier, $createdAt);
                 """;
             saleCmd.Parameters.AddWithValue("$invId", invId.HasValue ? invId.Value : DBNull.Value);
             saleCmd.Parameters.AddWithValue("$name", itemName);
@@ -382,6 +409,7 @@ public class DatabaseService
             saleCmd.Parameters.AddWithValue("$margin", Convert.ToDouble(margin));
             saleCmd.Parameters.AddWithValue("$totalPrice", Convert.ToDouble(totalPrice));
             saleCmd.Parameters.AddWithValue("$totalProfit", Convert.ToDouble(margin * qty));
+            saleCmd.Parameters.AddWithValue("$cashier", cashierName);
             saleCmd.Parameters.AddWithValue("$createdAt", now.ToString("o"));
             saleCmd.ExecuteNonQuery();
         }
@@ -411,7 +439,7 @@ public class DatabaseService
         using var conn = GetConnection();
         using var cmd = conn.CreateCommand();
         cmd.CommandText = """
-            SELECT Id, OpenedAt, ClosedAt, OpeningCash, CashSales, ExpectedCash, ActualCash, Difference, Status
+            SELECT Id, OpenedAt, ClosedAt, CashierName, OpeningCash, CashSales, ExpectedCash, ActualCash, Difference, Status
             FROM Shifts
             WHERE Status = 'Open'
             ORDER BY Id DESC
@@ -427,10 +455,11 @@ public class DatabaseService
             Id = reader.GetInt32(0),
             OpenedAt = DateTime.Parse(reader.GetString(1)),
             ClosedAt = reader.IsDBNull(2) ? null : DateTime.Parse(reader.GetString(2)),
-            OpeningCash = Convert.ToDecimal(reader.GetDouble(3)),
-            ActualCash = reader.IsDBNull(6) ? null : Convert.ToDecimal(reader.GetDouble(6)),
-            Difference = reader.IsDBNull(7) ? null : Convert.ToDecimal(reader.GetDouble(7)),
-            Status = reader.GetString(8)
+            CashierName = reader.GetString(3),
+            OpeningCash = Convert.ToDecimal(reader.GetDouble(4)),
+            ActualCash = reader.IsDBNull(7) ? null : Convert.ToDecimal(reader.GetDouble(7)),
+            Difference = reader.IsDBNull(8) ? null : Convert.ToDecimal(reader.GetDouble(8)),
+            Status = reader.GetString(9)
         };
 
         shift.CashSales = GetSalesTotalSince(shift.OpenedAt);
@@ -455,18 +484,20 @@ public class DatabaseService
         return result is null or DBNull ? 0m : Convert.ToDecimal(result);
     }
 
-    public ShiftRecord OpenShift(decimal openingCash)
+    public ShiftRecord OpenShift(decimal openingCash, string cashierName = "")
     {
         var now = DateTime.Now;
+        var cleanCashier = string.IsNullOrWhiteSpace(cashierName) ? "Unknown" : cashierName.Trim();
 
         using var conn = GetConnection();
         using var cmd = conn.CreateCommand();
         cmd.CommandText = """
-            INSERT INTO Shifts (OpenedAt, OpeningCash, CashSales, ExpectedCash, Status)
-            VALUES ($openedAt, $openingCash, 0, $openingCash, 'Open');
+            INSERT INTO Shifts (OpenedAt, CashierName, OpeningCash, CashSales, ExpectedCash, Status)
+            VALUES ($openedAt, $cashier, $openingCash, 0, $openingCash, 'Open');
             SELECT last_insert_rowid();
             """;
         cmd.Parameters.AddWithValue("$openedAt", now.ToString("o"));
+        cmd.Parameters.AddWithValue("$cashier", cleanCashier);
         cmd.Parameters.AddWithValue("$openingCash", Convert.ToDouble(openingCash));
 
         var id = Convert.ToInt32(cmd.ExecuteScalar());
@@ -475,6 +506,7 @@ public class DatabaseService
         {
             Id = id,
             OpenedAt = now,
+            CashierName = cleanCashier,
             OpeningCash = openingCash,
             CashSales = 0,
             ExpectedCash = openingCash,
@@ -525,7 +557,7 @@ public class DatabaseService
         using var conn = GetConnection();
         using var cmd = conn.CreateCommand();
         cmd.CommandText = """
-            SELECT Id, OpenedAt, ClosedAt, OpeningCash, CashSales, ExpectedCash, ActualCash, Difference, Status
+            SELECT Id, OpenedAt, ClosedAt, CashierName, OpeningCash, CashSales, ExpectedCash, ActualCash, Difference, Status
             FROM Shifts
             ORDER BY Id DESC;
             """;
@@ -538,12 +570,13 @@ public class DatabaseService
                 Id = reader.GetInt32(0),
                 OpenedAt = DateTime.Parse(reader.GetString(1)),
                 ClosedAt = reader.IsDBNull(2) ? null : DateTime.Parse(reader.GetString(2)),
-                OpeningCash = Convert.ToDecimal(reader.GetDouble(3)),
-                CashSales = Convert.ToDecimal(reader.GetDouble(4)),
-                ExpectedCash = Convert.ToDecimal(reader.GetDouble(5)),
-                ActualCash = reader.IsDBNull(6) ? null : Convert.ToDecimal(reader.GetDouble(6)),
-                Difference = reader.IsDBNull(7) ? null : Convert.ToDecimal(reader.GetDouble(7)),
-                Status = reader.GetString(8)
+                CashierName = reader.GetString(3),
+                OpeningCash = Convert.ToDecimal(reader.GetDouble(4)),
+                CashSales = Convert.ToDecimal(reader.GetDouble(5)),
+                ExpectedCash = Convert.ToDecimal(reader.GetDouble(6)),
+                ActualCash = reader.IsDBNull(7) ? null : Convert.ToDecimal(reader.GetDouble(7)),
+                Difference = reader.IsDBNull(8) ? null : Convert.ToDecimal(reader.GetDouble(8)),
+                Status = reader.GetString(9)
             };
 
             if (shift.Status == "Open")
@@ -593,7 +626,8 @@ public class DatabaseService
                 rawPrice: rawPrice,
                 price: item.UnitPrice,
                 margin: item.UnitMargin,
-                paymentMethod: "Cash"
+                paymentMethod: "Cash",
+                cashierName: receipt.CashierName
             );
         }
     }
@@ -604,10 +638,10 @@ public class DatabaseService
         using var conn = GetConnection();
         using var cmd = conn.CreateCommand();
         cmd.CommandText = """
-        SELECT Id, InventoryItemId, ItemName, Quantity, Price, Margin, CreatedAt
-        FROM Sales
-        ORDER BY CreatedAt DESC;
-        """;
+            SELECT Id, InventoryItemId, ItemName, Quantity, Price, Margin, CashierName, CreatedAt
+            FROM Sales
+            ORDER BY CreatedAt DESC;
+            """;
 
         using var reader = cmd.ExecuteReader();
         while (reader.Read())
@@ -620,7 +654,8 @@ public class DatabaseService
                 Quantity = reader.GetInt32(3),
                 UnitPrice = Convert.ToDecimal(reader.GetDouble(4)),
                 UnitMargin = Convert.ToDecimal(reader.GetDouble(5)),
-                CreatedAt = DateTime.Parse(reader.GetString(6))
+                CashierName = reader.GetString(6),
+                CreatedAt = DateTime.Parse(reader.GetString(7))
             });
         }
 
@@ -634,11 +669,11 @@ public class DatabaseService
         using var conn = GetConnection();
         using var cmd = conn.CreateCommand();
         cmd.CommandText = """
-        SELECT Id, CustomerName, InventoryItemId, ItemName, Quantity, RawPrice, Price, Margin, CreatedAt
-        FROM Debts
-        WHERE Status = 'Unpaid'
-        ORDER BY CreatedAt ASC;
-        """;
+            SELECT Id, CustomerName, InventoryItemId, ItemName, Quantity, RawPrice, Price, Margin, CreatedAt
+            FROM Debts
+            WHERE Status = 'Unpaid'
+            ORDER BY CreatedAt ASC;
+            """;
 
         using var reader = cmd.ExecuteReader();
         while (reader.Read())
@@ -679,10 +714,10 @@ public class DatabaseService
         using (var cmd = conn.CreateCommand())
         {
             cmd.CommandText = """
-            SELECT Id
-            FROM Debts
-            WHERE CustomerName = $customer AND Status = 'Unpaid';
-            """;
+                SELECT Id
+                FROM Debts
+                WHERE CustomerName = $customer AND Status = 'Unpaid';
+                """;
             cmd.Parameters.AddWithValue("$customer", debt.CustomerName);
 
             using var reader = cmd.ExecuteReader();
@@ -706,37 +741,37 @@ public class DatabaseService
             if (since.HasValue && until.HasValue)
             {
                 salesCmd.CommandText = """
-                  SELECT COALESCE(SUM(TotalPrice), 0),
-                         COALESCE(SUM(TotalProfit), 0),
-                         COUNT(*),
-                         COALESCE(SUM(Quantity), 0)
-                  FROM Sales
-                  WHERE CreatedAt >= $since AND CreatedAt < $until;
-                  """;
+                    SELECT COALESCE(SUM(TotalPrice), 0),
+                           COALESCE(SUM(TotalProfit), 0),
+                           COUNT(*),
+                           COALESCE(SUM(Quantity), 0)
+                    FROM Sales
+                    WHERE CreatedAt >= $since AND CreatedAt < $until;
+                    """;
                 salesCmd.Parameters.AddWithValue("$since", since.Value.ToString("o"));
                 salesCmd.Parameters.AddWithValue("$until", until.Value.ToString("o"));
             }
             else if (since.HasValue)
             {
                 salesCmd.CommandText = """
-                  SELECT COALESCE(SUM(TotalPrice), 0),
-                         COALESCE(SUM(TotalProfit), 0),
-                         COUNT(*),
-                         COALESCE(SUM(Quantity), 0)
-                  FROM Sales
-                  WHERE CreatedAt >= $since;
-                  """;
+                    SELECT COALESCE(SUM(TotalPrice), 0),
+                           COALESCE(SUM(TotalProfit), 0),
+                           COUNT(*),
+                           COALESCE(SUM(Quantity), 0)
+                    FROM Sales
+                    WHERE CreatedAt >= $since;
+                    """;
                 salesCmd.Parameters.AddWithValue("$since", since.Value.ToString("o"));
             }
             else
             {
                 salesCmd.CommandText = """
-                  SELECT COALESCE(SUM(TotalPrice), 0),
-                         COALESCE(SUM(TotalProfit), 0),
-                         COUNT(*),
-                         COALESCE(SUM(Quantity), 0)
-                  FROM Sales;
-                  """;
+                    SELECT COALESCE(SUM(TotalPrice), 0),
+                           COALESCE(SUM(TotalProfit), 0),
+                           COUNT(*),
+                           COALESCE(SUM(Quantity), 0)
+                    FROM Sales;
+                    """;
             }
 
             using var reader = salesCmd.ExecuteReader();
@@ -753,9 +788,9 @@ public class DatabaseService
         using (var invCmd = conn.CreateCommand())
         {
             invCmd.CommandText = """
-            SELECT Quantity, RawPrice, ExpirationDate
-            FROM Inventory;
-            """;
+                SELECT Quantity, RawPrice, ExpirationDate
+                FROM Inventory;
+                """;
 
             using var reader = invCmd.ExecuteReader();
             var today = DateTime.Today;
@@ -789,10 +824,10 @@ public class DatabaseService
         using (var debtCmd = conn.CreateCommand())
         {
             debtCmd.CommandText = """
-            SELECT COALESCE(SUM(TotalPrice), 0)
-            FROM Debts
-            WHERE Status = 'Unpaid';
-            """;
+                SELECT COALESCE(SUM(TotalPrice), 0)
+                FROM Debts
+                WHERE Status = 'Unpaid';
+                """;
 
             var result = debtCmd.ExecuteScalar();
             stats.CollectibleDebt = result is null or DBNull ? 0m : Convert.ToDecimal(result);

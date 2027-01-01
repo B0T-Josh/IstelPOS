@@ -12,13 +12,16 @@ public partial class MainWindowViewModel : ViewModelBase
 {
     private readonly DatabaseService _db = new();
 
+    [ObservableProperty]
+    private string _openingCashierName = string.Empty;
+
     private readonly CheckoutViewModel _checkoutViewModel = new();
     private readonly InventoryViewModel _inventoryViewModel = new();
     private readonly SalesHistoryViewModel _salesHistoryViewModel = new();
     private readonly StatisticsViewModel _statisticsViewModel = new();
     private readonly DebtListViewModel _debtListViewModel = new();
     private readonly ShiftLogViewModel _shiftLogViewModel = new();
-    
+
     [ObservableProperty]
     private bool _isDarkMode = Application.Current?.ActualThemeVariant == ThemeVariant.Dark;
 
@@ -148,6 +151,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
         if (ActiveShift is null)
         {
+            OpeningCashierName = string.Empty;
             OpeningCashInput = _db.GetLastClosingCash();
         }
         else
@@ -168,7 +172,15 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     private void ConfirmOpenShift()
     {
-        ActiveShift = _db.OpenShift(OpeningCashInput);
+        if (string.IsNullOrWhiteSpace(OpeningCashierName))
+        {
+            ShiftSummaryMessage = "Please enter the cashier's name on duty.";
+            return;
+        }
+
+        ActiveShift = _db.OpenShift(OpeningCashInput, OpeningCashierName.Trim());
+        OpeningCashierName = string.Empty;
+        ShiftSummaryMessage = string.Empty;
         RefreshShiftState();
         _checkoutViewModel.LoadItems();
         _shiftLogViewModel.LoadFromDatabase();
