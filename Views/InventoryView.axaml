@@ -199,12 +199,8 @@
                         </DataGrid.Styles>
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Item Name" Binding="{Binding ItemName}" Width="Auto" MinWidth="180" />
-                            <DataGridTextColumn Header="Brand" Binding="{Binding Brand}" Width="Auto" MinWidth="130" />
-                            <DataGridTextColumn Header="Category" Binding="{Binding Category}" Width="Auto" MinWidth="140" />
-                            <DataGridTextColumn Header="Size" Binding="{Binding Size}" Width="80" />
-                            <DataGridTextColumn Header="Units" Binding="{Binding Units}" Width="80" />
-                            <DataGridTextColumn Header="Expiration Date" Binding="{Binding ExpirationDisplay}" IsReadOnly="True" Width="130" />
-
+                            <DataGridTextColumn Header="Raw Price" Binding="{Binding RawPrice, StringFormat='₱{0:F2}'}" Width="100" />
+                            <DataGridTextColumn Header="New Price" Binding="{Binding Price, StringFormat='₱{0:F2}'}" IsReadOnly="True" Width="100" />
                             <DataGridTemplateColumn Header="Quantity" Width="90" SortMemberPath="Quantity">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate x:DataType="m:InventoryItem">
@@ -229,11 +225,14 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellEditingTemplate>
                             </DataGridTemplateColumn>
-
-                            <DataGridTextColumn Header="Raw Price" Binding="{Binding RawPrice, StringFormat='₱{0:F2}'}" Width="100" />
-                            <DataGridTextColumn Header="Capital" Binding="{Binding Capital, StringFormat='₱{0:F2}'}" IsReadOnly="True" Width="100" />
+                            <DataGridTextColumn Header="Category" Binding="{Binding Category}" Width="Auto" MinWidth="140" />
+                            <DataGridTextColumn Header="Size" Binding="{Binding Size}" Width="80" />
+                            <DataGridTextColumn Header="Units" Binding="{Binding Units}" Width="80" />
+                            <DataGridTextColumn Header="Brand" Binding="{Binding Brand}" Width="Auto" MinWidth="130" />
+                            <DataGridTextColumn Header="Expiration Date" Binding="{Binding ExpirationDisplay}" IsReadOnly="True" Width="130" />
                             <DataGridTextColumn Header="Margin" Binding="{Binding Margin, StringFormat='₱{0:F2}'}" Width="100" />
-                            <DataGridTextColumn Header="New Price" Binding="{Binding Price, StringFormat='₱{0:F2}'}" IsReadOnly="True" Width="100" />
+                            <DataGridTextColumn Header="Capital" Binding="{Binding Capital, StringFormat='₱{0:F2}'}" IsReadOnly="True" Width="100" />
+
                         </DataGrid.Columns>
                     </DataGrid>
                 </Border>

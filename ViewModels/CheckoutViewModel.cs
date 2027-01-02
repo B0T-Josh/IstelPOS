@@ -43,6 +43,12 @@ public partial class CheckoutViewModel : ViewModelBase
     [ObservableProperty]
     private string _debtCustomerName = string.Empty;
 
+    [ObservableProperty]
+    private decimal _totalRevenue;
+
+    [ObservableProperty]
+    private decimal _totalMargin;
+
     public bool IsShiftOpen => _db.GetActiveShift() is not null;
 
     public decimal TotalPrice => CartItems.Sum(c => c.LineTotal);
@@ -91,6 +97,13 @@ public partial class CheckoutViewModel : ViewModelBase
         AvailableItems.Clear();
         foreach (var item in query)
             AvailableItems.Add(item);
+    }
+
+    private void RefreshSalesSummary()
+    {
+        var allSales = _db.GetAllSaleItems();
+        TotalRevenue = allSales.Sum(i => i.LineTotal);
+        TotalMargin = allSales.Sum(i => i.Margin);
     }
 
     private bool EnsureShiftOpen()
@@ -182,6 +195,7 @@ public partial class CheckoutViewModel : ViewModelBase
             : "All Categories";
 
         ApplyFilter();
+        RefreshSalesSummary();
         OnPropertyChanged(nameof(IsShiftOpen));
     }
 
