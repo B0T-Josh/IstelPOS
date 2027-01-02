@@ -101,9 +101,13 @@ public partial class CheckoutViewModel : ViewModelBase
 
     private void RefreshSalesSummary()
     {
-        var allSales = _db.GetAllSaleItems();
-        TotalRevenue = allSales.Sum(i => i.LineTotal);
-        TotalMargin = allSales.Sum(i => i.Margin);
+        var today = DateTime.Today;
+        var todaySales = _db.GetAllSaleItems()
+            .Where(i => i.CreatedAt.Date == today)
+            .ToList();
+
+        TotalRevenue = todaySales.Sum(i => i.LineTotal);
+        TotalMargin = todaySales.Sum(i => i.Margin);
     }
 
     private bool EnsureShiftOpen()
