@@ -13,6 +13,7 @@ public partial class SalesHistoryViewModel : ViewModelBase
 {
     private readonly DatabaseService _db = new();
     private List<SaleItemRecord> _allItems = new();
+    private bool _suppressCalendarSync;
 
     public ObservableCollection<SaleItemRecord> FilteredItems { get; } = new();
 
@@ -20,15 +21,30 @@ public partial class SalesHistoryViewModel : ViewModelBase
     private string _searchText = string.Empty;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SelectedDateDisplay))]
     private string _dateFilter = "All";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SelectedDateDisplay))]
+    private DateTime _calendarDisplayDate = DateTime.Today;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SelectedDateDisplay))]
     private DateTime? _selectedDate;
 
-    public string SelectedDateDisplay => SelectedDate.HasValue
-        ? SelectedDate.Value.ToString("MMM dd, yyyy")
-        : string.Empty;
+    public string SelectedDateDisplay
+    {
+        get
+        {
+            if (SelectedDate.HasValue)
+                return SelectedDate.Value.ToString("MMM dd, yyyy");
+
+            if (DateFilter == "Month")
+                return CalendarDisplayDate.ToString("MMM yyyy");
+
+            return string.Empty;
+        }
+    }
 
     [ObservableProperty]
     private decimal _totalRevenue;
@@ -48,12 +64,35 @@ public partial class SalesHistoryViewModel : ViewModelBase
     }
 
     partial void OnSearchTextChanged(string value) => ApplyFilter();
+
     partial void OnDateFilterChanged(string value) => ApplyFilter();
+
+    partial void OnCalendarDisplayDateChanged(DateTime value)
+    {
+        if (_suppressCalendarSync)
+            return;
+
+        _suppressCalendarSync = true;
+        SelectedDate = null;
+        DateFilter = "Month";
+        _suppressCalendarSync = false;
+
+        ApplyFilter();
+    }
 
     partial void OnSelectedDateChanged(DateTime? value)
     {
+        if (_suppressCalendarSync)
+            return;
+
         if (value.HasValue)
+        {
             DateFilter = "Custom";
+        }
+        else if (DateFilter == "Custom")
+        {
+            DateFilter = "Month";
+        }
 
         ApplyFilter();
     }
@@ -61,15 +100,26 @@ public partial class SalesHistoryViewModel : ViewModelBase
     [RelayCommand]
     private void SetDateFilter(string filter)
     {
+        _suppressCalendarSync = true;
         SelectedDate = null;
+        if (filter == "Month")
+            CalendarDisplayDate = DateTime.Today;
         DateFilter = filter;
+        _suppressCalendarSync = false;
+
+        ApplyFilter();
     }
 
     [RelayCommand]
     private void ClearDateFilter()
     {
+        _suppressCalendarSync = true;
         SelectedDate = null;
+        CalendarDisplayDate = DateTime.Today;
         DateFilter = "All";
+        _suppressCalendarSync = false;
+
+        ApplyFilter();
     }
 
     private void ApplyFilter()
@@ -88,7 +138,9 @@ public partial class SalesHistoryViewModel : ViewModelBase
             {
                 "Today" => query.Where(i => i.CreatedAt.Date == today),
                 "Week" => query.Where(i => i.CreatedAt.Date >= today.AddDays(-6)),
-                "Month" => query.Where(i => i.CreatedAt.Year == today.Year && i.CreatedAt.Month == today.Month),
+                "Month" => query.Where(i =>
+                    i.CreatedAt.Year == CalendarDisplayDate.Year &&
+                    i.CreatedAt.Month == CalendarDisplayDate.Month),
                 _ => query
             };
         }

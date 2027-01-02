@@ -23,7 +23,7 @@
                 <Button Content="Month" Command="{Binding SetDateFilterCommand}" CommandParameter="Month" CornerRadius="8" Padding="14,8" />
 
                 <!-- Calendar Popup Button -->
-                <Button ToolTip.Tip="Pick a specific date"
+                <Button ToolTip.Tip="Pick a specific date or change month"
                         CornerRadius="8"
                         Padding="10,8"
                         Background="{DynamicResource SurfaceBrush}"
@@ -42,8 +42,11 @@
                     <Button.Flyout>
                         <Flyout Placement="BottomEdgeAlignedRight">
                             <StackPanel Spacing="8" Margin="4">
-                                <Calendar SelectionMode="SingleDate"
-                                          SelectedDate="{Binding SelectedDate, Mode=TwoWay}" />
+                                <Calendar x:Name="DateFilterCalendar"
+                                          SelectionMode="SingleDate"
+                                          DisplayDate="{Binding CalendarDisplayDate, Mode=TwoWay}"
+                                          SelectedDate="{Binding SelectedDate, Mode=TwoWay}"
+                                          PointerPressed="OnCalendarPointerPressed" />
                                 <Button Content="Clear Date (Show All)"
                                         Command="{Binding ClearDateFilterCommand}"
                                         HorizontalAlignment="Stretch"

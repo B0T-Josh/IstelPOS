@@ -7,8 +7,8 @@
 
     <Grid RowDefinitions="Auto,*" RowSpacing="16">
 
-        <!-- Top Bar: Search + Refresh -->
-        <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+        <!-- Top Bar: Search + Calendar Picker + Total Shifts + Refresh -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="12">
             <TextBox Grid.Column="0"
                      Text="{Binding SearchText}"
                      PlaceholderText="Search by date (e.g. 2026-12-28), cashier name, or status (Open/Closed)..."
@@ -16,7 +16,45 @@
                      CornerRadius="6"
                      VerticalContentAlignment="Center" />
 
-            <Border Grid.Column="1"
+            <!-- Calendar Popup Button -->
+            <Button Grid.Column="1"
+                    ToolTip.Tip="Pick a specific date or change month"
+                    Height="40"
+                    CornerRadius="6"
+                    Padding="10,8"
+                    Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderBrushSubtle}"
+                    BorderThickness="1">
+                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <PathIcon Width="16" Height="16"
+                              Foreground="{DynamicResource TextPrimaryBrush}"
+                              Data="M19,4H18V2H16V4H8V2H6V4H5A2,2 0 0,0 3,6V20A2,2 0 0,0 5,22H19A2,2 0 0,0 21,20V6A2,2 0 0,0 19,4M19,20H5V10H19V20M19,8H5V6H19V8Z" />
+                    <TextBlock Text="{Binding SelectedDateDisplay}"
+                               IsVisible="{Binding SelectedDateDisplay.Length}"
+                               FontSize="12"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+
+                <Button.Flyout>
+                    <Flyout Placement="BottomEdgeAlignedRight">
+                        <StackPanel Spacing="8" Margin="4">
+                            <Calendar x:Name="ShiftDateFilterCalendar"
+                                      SelectionMode="SingleDate"
+                                      DisplayDate="{Binding CalendarDisplayDate, Mode=TwoWay}"
+                                      SelectedDate="{Binding SelectedDate, Mode=TwoWay}"
+                                      PointerPressed="OnCalendarPointerPressed" />
+                            <Button Content="Clear Date (Show All)"
+                                    Command="{Binding ClearDateFilterCommand}"
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Center"
+                                    CornerRadius="6"
+                                    Padding="8,6" />
+                        </StackPanel>
+                    </Flyout>
+                </Button.Flyout>
+            </Button>
+
+            <Border Grid.Column="2"
                     Background="{DynamicResource SurfaceBrush}"
                     BorderBrush="{DynamicResource BorderBrushSubtle}"
                     BorderThickness="1"
@@ -28,7 +66,7 @@
                 </StackPanel>
             </Border>
 
-            <Button Grid.Column="2"
+            <Button Grid.Column="3"
                     Content="Refresh"
                     Command="{Binding LoadFromDatabaseCommand}"
                     Padding="14,10"

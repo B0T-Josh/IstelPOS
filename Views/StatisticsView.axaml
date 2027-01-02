@@ -44,8 +44,11 @@
                         <Button.Flyout>
                             <Flyout Placement="BottomEdgeAlignedRight">
                                 <StackPanel Spacing="8" Margin="4">
-                                    <Calendar SelectionMode="SingleDate"
-                                              SelectedDate="{Binding SelectedDate, Mode=TwoWay}" />
+                                    <Calendar x:Name="StatsDateFilterCalendar"
+                                            SelectionMode="SingleDate"
+                                            DisplayDate="{Binding CalendarDisplayDate, Mode=TwoWay}"
+                                            SelectedDate="{Binding SelectedDate, Mode=TwoWay}"
+                                            PointerPressed="OnCalendarPointerPressed" />
                                     <Button Content="Clear Date Filter"
                                             Command="{Binding ClearDateFilterCommand}"
                                             HorizontalAlignment="Stretch"
